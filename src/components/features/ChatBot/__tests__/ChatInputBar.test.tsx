@@ -3,6 +3,7 @@ import { TextInput } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import {
   ChatInputBar,
+  TEXT_HINT,
   VOICE_HINT,
 } from '../ChatWindow/ChatInputBar/ChatInputBar';
 
@@ -145,5 +146,41 @@ describe('ChatInputBar', () => {
     expect(getByTestId('chat-message-input').props.keyboardType).toBe(
       'numeric',
     );
+  });
+
+  // ─── SEM VOZ (VISITANTE) ─────────────────────────────
+  describe('sem gravação de voz', () => {
+    const renderTextOnly = (value: string) => {
+      const onSend = jest.fn();
+      const utils = render(
+        <ChatInputBar
+          value={value}
+          onChangeText={jest.fn()}
+          onSend={onSend}
+          loading={false}
+          rateLimitCountdown={0}
+          conversationState={null}
+          inputRef={React.createRef<TextInput>()}
+        />,
+      );
+      return { ...utils, onSend };
+    };
+
+    it('não oferece o microfone e bloqueia o envio com o campo vazio', () => {
+      const { getByPlaceholderText, getByTestId, queryByLabelText } =
+        renderTextOnly('');
+
+      expect(getByPlaceholderText(TEXT_HINT)).toBeTruthy();
+      expect(queryByLabelText('Gravar comando de voz')).toBeNull();
+      expect(isDisabled(getByTestId, 'chat-send-button')).toBe(true);
+    });
+
+    it('envia o texto digitado', () => {
+      const { getByLabelText, onSend } = renderTextOnly('limpeza');
+
+      fireEvent.press(getByLabelText('Enviar mensagem'));
+
+      expect(onSend).toHaveBeenCalledTimes(1);
+    });
   });
 });

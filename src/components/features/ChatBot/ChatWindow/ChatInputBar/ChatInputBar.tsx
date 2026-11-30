@@ -19,16 +19,19 @@ interface ChatInputBarProps {
   rateLimitCountdown: number;
   conversationState: ChatBotState | null;
   inputRef: React.RefObject<TextInput | null>;
-  isRecording: boolean;
-  isVoicePreparing: boolean;
-  recordingDurationMillis: number;
-  maxRecordingDurationMillis: number;
-  onVoicePress: () => void;
-  onVoiceCancel: () => void;
+  isRecording?: boolean;
+  isVoicePreparing?: boolean;
+  recordingDurationMillis?: number;
+  maxRecordingDurationMillis?: number;
+  /** Sem esta função não há gravação de voz (ex.: visitante sem login). */
+  onVoicePress?: () => void;
+  onVoiceCancel?: () => void;
 }
 
 /** Placeholder do campo: lembra que dá para escrever ou falar. */
 export const VOICE_HINT = 'Digite ou grave um áudio';
+/** Placeholder quando só há texto. */
+export const TEXT_HINT = 'Digite sua mensagem';
 
 /**
  * Rodapé do chatbot, numa linha só:
@@ -45,18 +48,22 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   rateLimitCountdown,
   conversationState,
   inputRef,
-  isRecording,
-  isVoicePreparing,
-  recordingDurationMillis,
-  maxRecordingDurationMillis,
+  isRecording = false,
+  isVoicePreparing = false,
+  recordingDurationMillis = 0,
+  maxRecordingDurationMillis = 0,
   onVoicePress,
   onVoiceCancel,
 }) => {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isVoiceDisabled = loading || rateLimitCountdown > 0 || isVoicePreparing;
-  const isVoiceMode = isRecording || isVoicePreparing || !value.trim();
-  const isActionDisabled = isVoiceMode ? isVoiceDisabled : loading;
+  const voiceEnabled = !!onVoicePress;
+  const isVoiceMode =
+    voiceEnabled && (isRecording || isVoicePreparing || !value.trim());
+  const isActionDisabled = isVoiceMode
+    ? isVoiceDisabled
+    : loading || !value.trim();
   const recordingSeconds = Math.floor(recordingDurationMillis / 1000);
   const maxRecordingSeconds = Math.floor(maxRecordingDurationMillis / 1000);
 
@@ -103,7 +110,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
           style={styles.input}
           value={value}
           onChangeText={onChangeText}
-          placeholder={VOICE_HINT}
+          placeholder={voiceEnabled ? VOICE_HINT : TEXT_HINT}
           placeholderTextColor={colors.textTertiary}
           returnKeyType="send"
           onSubmitEditing={onSend}
@@ -117,7 +124,11 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
               : 'default'
           }
           accessibilityLabel="Campo de mensagem"
-          accessibilityHint="Digite e pressione enviar, ou deixe vazio e toque no microfone para falar"
+          accessibilityHint={
+            voiceEnabled
+              ? 'Digite e pressione enviar, ou deixe vazio e toque no microfone para falar'
+              : 'Digite e pressione enviar'
+          }
         />
       )}
 
