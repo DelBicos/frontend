@@ -71,7 +71,11 @@ jest.mock('react-native-popup-menu', () => ({
 jest.mock('@components/features/Accessibility/VLibrasSetup', () => () => null);
 jest.mock('@components/features/ChatBot/ChatWidget', () => {
   const { Text: MockText } = jest.requireActual('react-native');
-  return { ChatWidget: () => <MockText>Assistente</MockText> };
+  return {
+    ChatWidget: ({ guest }: { guest?: boolean }) => (
+      <MockText>{guest ? 'Assistente visitante' : 'Assistente'}</MockText>
+    ),
+  };
 });
 jest.mock('@components/layout/BottomNav', () => {
   const { Text: MockText } = jest.requireActual('react-native');
@@ -168,10 +172,22 @@ describe('App', () => {
     expect(queryByText('Assistente')).toBeNull();
   });
 
-  it('não mostra o assistente sem usuário logado', () => {
+  it('não mostra o assistente sem usuário logado fora da tela inicial', () => {
     const { queryByText } = render(<App />);
     act(() => mockNavigationProps?.onReady());
     expect(queryByText('Assistente')).toBeNull();
+    expect(queryByText('Assistente visitante')).toBeNull();
+  });
+
+  it('mostra o assistente de visitante na tela inicial sem login', () => {
+    mockGetCurrentRoute.mockReturnValue({ name: 'Home' });
+    const { getByText, queryByText } = render(<App />);
+    act(() => mockNavigationProps?.onReady());
+    expect(getByText('Assistente visitante')).toBeTruthy();
+
+    mockGetCurrentRoute.mockReturnValue({ name: 'Login' });
+    act(() => mockNavigationProps?.onStateChange());
+    expect(queryByText('Assistente visitante')).toBeNull();
   });
 
   it('passa o tema escuro para a navegação', () => {
