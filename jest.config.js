@@ -16,8 +16,12 @@ module.exports = {
   coverageReporters: ['text-summary', 'lcov'],
   // Minimo exigido (RNF-06). O CI roda test:coverage, entao uma queda barra a PR.
   coverageThreshold: {
-    global: { lines: 80, statements: 80, branches: 80, functions: 80 },
+    global: { lines: 85, statements: 85, branches: 85, functions: 85 },
   },
+  // Worktrees criados dentro do repositorio tem os proprios testes e o proprio
+  // node_modules. Sem isso, rodar o jest na copia principal executa todos eles.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/.claude/'],
+  modulePathIgnorePatterns: ['<rootDir>/.claude/'],
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)',
   ],
