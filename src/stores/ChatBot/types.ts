@@ -232,6 +232,11 @@ export interface ChatBotStore {
   rateLimitResetAt: number | null;
   /** Indica que o sessionId persistido já foi lido do armazenamento local. */
   hasHydrated: boolean;
+  /**
+   * Dia local (AAAA-MM-DD) em que o balão de apresentação do botão já foi
+   * exibido neste aparelho. null = nunca exibido.
+   */
+  introShownOn: string | null;
 
   setSessionId: (id: number) => void;
   addMessage: (message: ChatBotMessage) => void;
@@ -242,6 +247,8 @@ export interface ChatBotStore {
   setLastSentText: (text: string | null) => void;
   setRateLimitResetAt: (ts: number | null) => void;
   setHasHydrated: (hydrated: boolean) => void;
+  /** Registra que o balão de apresentação já apareceu no dia informado. */
+  markIntroShown: (day: string) => void;
   /** Zera sessionId e state sem apagar o histórico de mensagens. */
   resetSession: () => void;
   /** Zera tudo (mensagens incluídas). */

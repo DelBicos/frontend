@@ -55,6 +55,7 @@ export const useChatBotStore = create<ChatBotStore>()(
       lastSentText: null,
       rateLimitResetAt: null,
       hasHydrated: false,
+      introShownOn: null,
 
       setSessionId: (id: number) => set({ sessionId: id }),
 
@@ -78,6 +79,8 @@ export const useChatBotStore = create<ChatBotStore>()(
       setRateLimitResetAt: (ts: number | null) => set({ rateLimitResetAt: ts }),
 
       setHasHydrated: (hasHydrated: boolean) => set({ hasHydrated }),
+
+      markIntroShown: (day: string) => set({ introShownOn: day }),
 
       /** Zera sessionId e state sem apagar o histórico de mensagens. */
       resetSession: () =>
@@ -106,10 +109,14 @@ export const useChatBotStore = create<ChatBotStore>()(
       // tiver sido mesclado ao store. O callback também roda quando a leitura
       // do armazenamento falha, mantendo o chat utilizável sem persistência.
       onRehydrateStorage: (state) => () => state.setHasHydrated(true),
-      // Persiste apenas o sessionId — histórico e estado são restaurados via API
-      // A tipagem do persist exige o estado completo; so o sessionId e gravado.
+      // Persiste apenas o sessionId (histórico e estado são restaurados via
+      // API) e o dia em que o balão de apresentação já apareceu.
+      // A tipagem do persist exige o estado completo; só esses campos são gravados.
       partialize: (state) =>
-        ({ sessionId: state.sessionId }) as unknown as ChatBotStore,
+        ({
+          sessionId: state.sessionId,
+          introShownOn: state.introShownOn,
+        }) as unknown as ChatBotStore,
     },
   ),
 );

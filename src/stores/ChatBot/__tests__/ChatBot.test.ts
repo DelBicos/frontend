@@ -154,4 +154,11 @@ describe('ChatBotStore - sessao local', () => {
       rateLimitResetAt: null,
     });
   });
+
+  it('registra o dia em que o balão de apresentação apareceu e o mantém após limpar a sessão', () => {
+    useChatBotStore.getState().markIntroShown('2026-11-30');
+    useChatBotStore.getState().clearSession();
+
+    expect(useChatBotStore.getState().introShownOn).toBe('2026-11-30');
+  });
 });
