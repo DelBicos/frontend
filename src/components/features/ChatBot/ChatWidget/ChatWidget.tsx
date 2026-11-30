@@ -1,45 +1,39 @@
-import React, {
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-  useMemo,
-} from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
-  Modal,
   Platform,
-  Animated,
-  Dimensions,
   Text,
-  StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { FontAwesome } from '@expo/vector-icons';
 import { useColors } from '@theme/ThemeProvider';
 import { useChatBotStore } from '@stores/ChatBot';
+import OwlLogo from '@assets/DelBicos_Corujinha2.svg';
 import { ChatWindow } from '../ChatWindow';
-import { createStyles } from './styles';
+import { createStyles, EDGE_GAP, FAB_SIZE } from './styles';
 
-const PANEL_MAX_WIDTH = 400;
+const WINDOW_MAX_WIDTH = 360;
+const WINDOW_MAX_HEIGHT = 520;
+/** Fração máxima da altura da tela que a janela pode ocupar. */
+const WINDOW_MAX_SCREEN_RATIO = 0.7;
 
 interface ChatWidgetProps {
-  /** Posição vertical do FAB em relação ao bottom. Default: 80 (acima do tab bar). */
+  /** Distância do botão e da janela até a base da tela. Default: 80. */
   bottomOffset?: number;
 }
 
 /**
- * Botão flutuante que abre o painel do chatbot.
- * - Web: painel lateral fixo (drawer-style) animado.
- * - Mobile: painel inferior que mantém parte da tela de origem visível.
+ * Botão flutuante (corujinha da DelBicos) que abre o assistente numa janela
+ * pequena no canto da tela, como os chats do LinkedIn e do Facebook.
+ * Minimizar fecha a janela e volta ao botão; a conversa fica no store.
  */
 export const ChatWidget: React.FC<ChatWidgetProps> = ({
   bottomOffset = 80,
 }) => {
   const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [open, setOpen] = useState(false);
-  const slideAnim = useRef(new Animated.Value(0)).current;
   const { messages } = useChatBotStore();
 
   // Conta mensagens do bot após a última mensagem do usuário (passagem única)
@@ -60,179 +54,56 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
     return count;
   }, [messages, open]);
 
-  const openPanel = useCallback(() => {
-    setOpen(true);
-    if (Platform.OS === 'web') {
-      Animated.spring(slideAnim, {
-        toValue: 1,
-        useNativeDriver: true,
-        tension: 80,
-        friction: 12,
-      }).start();
-    }
-  }, [slideAnim]);
+  const openWindow = useCallback(() => setOpen(true), []);
+  const minimizeWindow = useCallback(() => setOpen(false), []);
 
-  const closePanel = useCallback(() => {
-    if (Platform.OS === 'web') {
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 200,
-        useNativeDriver: true,
-      }).start(() => setOpen(false));
-    } else {
-      setOpen(false);
-    }
-  }, [slideAnim]);
-
-  // Web: fechar com Escape
+  // Web: minimizar com Escape
   useEffect(() => {
     if (Platform.OS !== 'web' || !open) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closePanel();
+      if (e.key === 'Escape') minimizeWindow();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [open, closePanel]);
+  }, [open, minimizeWindow]);
 
-  // Memoiza o StyleSheet — evita recriar em cada render
-  const styles = useMemo(() => createStyles(colors), [colors]);
-  const { width: screenWidth } = Dimensions.get('window');
-
-  // ── Web: Drawer lateral animado ──────────────────────────────────────────
-  if (Platform.OS === 'web') {
-    const panelWidth = Math.min(PANEL_MAX_WIDTH, screenWidth * 0.95);
-    const translateX = slideAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: [panelWidth, 0],
-    });
+  if (open) {
+    const windowWidth = Math.min(WINDOW_MAX_WIDTH, screenWidth - EDGE_GAP * 2);
+    const windowHeight = Math.min(
+      WINDOW_MAX_HEIGHT,
+      Math.round(screenHeight * WINDOW_MAX_SCREEN_RATIO),
+      screenHeight - bottomOffset - EDGE_GAP,
+    );
 
     return (
-      <>
-        {/* Backdrop */}
-        {open && (
-          <TouchableOpacity
-            style={StyleSheet.absoluteFillObject}
-            onPress={closePanel}
-            activeOpacity={1}
-            accessible={false}>
-            <View
-              style={[
-                StyleSheet.absoluteFillObject,
-                { backgroundColor: colors.overlay },
-              ]}
-            />
-          </TouchableOpacity>
-        )}
-
-        {/* Drawer panel */}
-        {open && (
-          <Animated.View
-            style={[
-              styles.webPanel,
-              { width: panelWidth, transform: [{ translateX }] },
-            ]}
-            accessibilityViewIsModal
-            accessibilityLabel="Painel de chat">
-            <SafeAreaView style={{ flex: 1 }}>
-              <ChatWindow onClose={closePanel} />
-            </SafeAreaView>
-          </Animated.View>
-        )}
-
-        {/* O FAB fica oculto com o painel aberto; o cabeçalho já possui o botão de fechar. */}
-        {!open && (
-          <View style={[styles.fab, { bottom: bottomOffset }]}>
-            {unreadCount > 0 && (
-              <View
-                style={[styles.badge, { backgroundColor: colors.primaryRed }]}>
-                <Text style={styles.badgeText}>
-                  {unreadCount > 9 ? '9+' : String(unreadCount)}
-                </Text>
-              </View>
-            )}
-            <TouchableOpacity
-              style={[
-                styles.fabButton,
-                { backgroundColor: colors.primaryOrange },
-              ]}
-              onPress={openPanel}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir assistente de agendamentos">
-              <FontAwesome
-                name="commenting"
-                size={22}
-                color={colors.primaryWhite}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
-      </>
+      <View
+        style={[
+          styles.window,
+          { bottom: bottomOffset, width: windowWidth, height: windowHeight },
+        ]}
+        accessibilityLabel="Janela do assistente">
+        <ChatWindow onClose={minimizeWindow} closeLabel="Minimizar" />
+      </View>
     );
   }
 
-  // ── Mobile: painel inferior ───────────────────────────────────────────────
   return (
-    <>
-      {/* FAB */}
-      <View style={[styles.fab, { bottom: bottomOffset }]}>
-        {unreadCount > 0 && (
-          <View style={[styles.badge, { backgroundColor: colors.primaryRed }]}>
-            <Text style={styles.badgeText}>
-              {unreadCount > 9 ? '9+' : String(unreadCount)}
-            </Text>
-          </View>
-        )}
-        <TouchableOpacity
-          style={[styles.fabButton, { backgroundColor: colors.primaryOrange }]}
-          onPress={openPanel}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir assistente de agendamentos">
-          <FontAwesome
-            name="commenting"
-            size={22}
-            color={colors.primaryWhite}
-          />
-        </TouchableOpacity>
-      </View>
-
-      {/* Modal */}
-      <Modal
-        visible={open}
-        animationType="slide"
-        transparent
-        presentationStyle="overFullScreen"
-        onRequestClose={closePanel}
-        statusBarTranslucent>
-        <View style={styles.mobileModalRoot}>
-          <TouchableOpacity
-            style={[
-              StyleSheet.absoluteFillObject,
-              { backgroundColor: colors.overlay },
-            ]}
-            activeOpacity={1}
-            onPress={closePanel}
-            accessible={false}
-          />
-          <SafeAreaView
-            edges={['bottom']}
-            style={[
-              styles.modalContainer,
-              { backgroundColor: colors.chat.backgroundTop },
-            ]}>
-            <View style={styles.sheetHandleContainer}>
-              <View
-                style={[
-                  styles.sheetHandle,
-                  { backgroundColor: colors.chat.textSecondary },
-                ]}
-              />
-            </View>
-            <ChatWindow onClose={closePanel} closeLabel="Minimizar" />
-          </SafeAreaView>
+    <View style={[styles.fab, { bottom: bottomOffset }]}>
+      {unreadCount > 0 && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>
+            {unreadCount > 9 ? '9+' : String(unreadCount)}
+          </Text>
         </View>
-      </Modal>
-    </>
+      )}
+      <TouchableOpacity
+        testID="chat-widget-button"
+        style={styles.fabButton}
+        onPress={openWindow}
+        accessibilityRole="button"
+        accessibilityLabel="Abrir assistente de agendamentos">
+        <OwlLogo width={FAB_SIZE} height={FAB_SIZE} />
+      </TouchableOpacity>
+    </View>
   );
 };
-
-// ─── Styles ──────────────────────────────────────────────────────────────────

@@ -1,20 +1,25 @@
 import { StyleSheet } from 'react-native';
 import { ColorsType } from '@theme/types';
 
+export const FAB_SIZE = 56;
+/** Distância da janela e do botão até a borda direita da tela. */
+export const EDGE_GAP = 16;
+
 export const createStyles = (colors: ColorsType) =>
   StyleSheet.create({
     fab: {
       position: 'absolute',
-      right: 20,
+      right: EDGE_GAP,
       zIndex: 999,
     },
     fabButton: {
-      width: 56,
-      height: 56,
-      borderRadius: 28,
+      width: FAB_SIZE,
+      height: FAB_SIZE,
+      borderRadius: FAB_SIZE / 2,
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: '#000',
+      overflow: 'hidden',
+      shadowColor: colors.primaryBlack,
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.25,
       shadowRadius: 8,
@@ -31,51 +36,28 @@ export const createStyles = (colors: ColorsType) =>
       justifyContent: 'center',
       zIndex: 1,
       paddingHorizontal: 4,
+      backgroundColor: colors.primaryRed,
     },
     badgeText: {
-      color: '#fff',
+      color: colors.textOnImage,
       fontSize: 11,
       fontFamily: 'Afacad-SemiBold',
     },
-    webPanel: {
+    // Janela pequena no canto, como os chats do LinkedIn e do Facebook:
+    // não cobre a tela nem escurece o fundo.
+    window: {
       position: 'absolute',
-      right: 0,
-      top: 0,
-      bottom: 0,
+      right: EDGE_GAP,
       zIndex: 998,
-      shadowColor: '#000',
-      shadowOffset: { width: -4, height: 0 },
-      shadowOpacity: 0.15,
-      shadowRadius: 12,
-      elevation: 16,
-    },
-    mobileModalRoot: {
-      flex: 1,
-      justifyContent: 'flex-end',
-    },
-    modalContainer: {
-      width: '100%',
-      maxWidth: 600,
-      height: '90%',
-      maxHeight: 760,
-      alignSelf: 'center',
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
+      borderRadius: 12,
       overflow: 'hidden',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: -4 },
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderColor,
+      backgroundColor: colors.pageBackground,
+      shadowColor: colors.primaryBlack,
+      shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.2,
-      shadowRadius: 12,
-      elevation: 24,
-    },
-    sheetHandleContainer: {
-      height: 20,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    sheetHandle: {
-      width: 42,
-      height: 4,
-      borderRadius: 2,
+      shadowRadius: 16,
+      elevation: 16,
     },
   });
