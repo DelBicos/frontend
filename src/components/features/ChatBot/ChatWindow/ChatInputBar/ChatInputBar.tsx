@@ -19,19 +19,25 @@ interface ChatInputBarProps {
   rateLimitCountdown: number;
   conversationState: ChatBotState | null;
   inputRef: React.RefObject<TextInput | null>;
-  isRecording: boolean;
-  isVoicePreparing: boolean;
-  recordingDurationMillis: number;
-  maxRecordingDurationMillis: number;
-  onVoicePress: () => void;
-  onVoiceCancel: () => void;
+  isRecording?: boolean;
+  isVoicePreparing?: boolean;
+  recordingDurationMillis?: number;
+  maxRecordingDurationMillis?: number;
+  /** Sem esta função não há gravação de voz (ex.: visitante sem login). */
+  onVoicePress?: () => void;
+  onVoiceCancel?: () => void;
 }
 
-export const VOICE_HINT = 'por texto ou por voz, em português';
+/** Placeholder do campo: lembra que dá para escrever ou falar. */
+export const VOICE_HINT = 'Digite ou grave um áudio';
+/** Placeholder quando só há texto. */
+export const TEXT_HINT = 'Digite sua mensagem';
 
 /**
- * Rodapé do chatbot: linha de voz (microfone + dica) e linha de texto
- * (campo + botão de envio).
+ * Rodapé do chatbot, numa linha só:
+ * - Sem texto, o botão da direita grava áudio (microfone); com texto, envia.
+ * - Durante a gravação, o tempo ocupa o lugar do campo, o botão da direita
+ *   envia o áudio e o botão de descartar aparece no lado oposto.
  * Teclado muda para numérico quando o bot aguarda um ID de agendamento.
  */
 export const ChatInputBar: React.FC<ChatInputBarProps> = ({
@@ -42,111 +48,76 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   rateLimitCountdown,
   conversationState,
   inputRef,
-  isRecording,
-  isVoicePreparing,
-  recordingDurationMillis,
-  maxRecordingDurationMillis,
+  isRecording = false,
+  isVoicePreparing = false,
+  recordingDurationMillis = 0,
+  maxRecordingDurationMillis = 0,
   onVoicePress,
   onVoiceCancel,
 }) => {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isVoiceDisabled = loading || rateLimitCountdown > 0 || isVoicePreparing;
-  const isTextDisabled = loading;
-  const canSend = !!value.trim() && !isTextDisabled && !isRecording;
+  const voiceEnabled = !!onVoicePress;
+  const isVoiceMode =
+    voiceEnabled && (isRecording || isVoicePreparing || !value.trim());
+  const isActionDisabled = isVoiceMode
+    ? isVoiceDisabled
+    : loading || !value.trim();
   const recordingSeconds = Math.floor(recordingDurationMillis / 1000);
   const maxRecordingSeconds = Math.floor(maxRecordingDurationMillis / 1000);
 
-  const voiceHint = isVoicePreparing
-    ? 'Preparando o microfone...'
+  const actionLabel = isVoicePreparing
+    ? 'Preparando o microfone'
     : isRecording
-      ? `Gravando ${recordingSeconds}s de ${maxRecordingSeconds}s... toque no microfone para enviar`
-      : VOICE_HINT;
+      ? `Enviar áudio, ${recordingSeconds} segundos gravados`
+      : isVoiceMode
+        ? 'Gravar comando de voz'
+        : 'Enviar mensagem';
+
+  const actionIcon = isVoiceMode && !isRecording ? 'microphone' : 'send';
 
   return (
     <View style={styles.footer}>
-      <View style={styles.voiceRow}>
+      {isRecording && (
         <TouchableOpacity
-          testID="chat-voice-button"
-          style={[styles.micButton, isRecording && styles.micButtonRecording]}
-          onPress={onVoicePress}
-          disabled={isVoiceDisabled}
-          // 28 px circle + 8 px on each side = 44 px touch target.
-          hitSlop={8}
+          testID="chat-voice-cancel-button"
+          style={styles.roundButton}
+          onPress={onVoiceCancel}
+          hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={
-            isVoicePreparing
-              ? 'Preparando o microfone'
-              : isRecording
-                ? `Parar e enviar comando de voz, ${recordingSeconds} segundos gravados`
-                : 'Gravar comando de voz'
-          }
-          accessibilityHint={
-            isVoicePreparing
-              ? 'Aguarde a preparação terminar'
-              : isRecording
-                ? 'Toque para transcrever e enviar o áudio'
-                : 'Toque para começar a gravar'
-          }
-          accessibilityState={{
-            disabled: isVoiceDisabled,
-            busy: isVoicePreparing,
-          }}>
-          {isVoicePreparing ? (
-            <ActivityIndicator size="small" color={colors.chat.micIcon} />
-          ) : (
-            <FontAwesome
-              name={isRecording ? 'stop' : 'microphone'}
-              size={13}
-              color={
-                isRecording ? colors.chat.textOnAccent : colors.chat.micIcon
-              }
-            />
-          )}
+          accessibilityLabel="Descartar gravação de áudio"
+          accessibilityHint="Apaga a gravação sem enviar ao assistente">
+          <FontAwesome name="trash" size={14} color={colors.textOnAccent} />
         </TouchableOpacity>
+      )}
 
-        <Text
-          style={styles.voiceHint}
-          numberOfLines={2}
+      {isRecording || isVoicePreparing ? (
+        <View
+          style={styles.recordingInfo}
           accessibilityLiveRegion={isRecording ? 'polite' : 'none'}>
-          {voiceHint}
-        </Text>
-
-        {isRecording && (
-          <TouchableOpacity
-            testID="chat-voice-cancel-button"
-            style={styles.voiceCancel}
-            onPress={onVoiceCancel}
-            disabled={isVoiceDisabled}
-            hitSlop={6}
-            accessibilityRole="button"
-            accessibilityLabel="Cancelar gravação de áudio"
-            accessibilityHint="Descarta a gravação de áudio sem enviar ao assistente">
-            <FontAwesome
-              name="trash"
-              size={12}
-              color={colors.chat.textPrimary}
-            />
-            <Text style={styles.voiceCancelText}>Descartar</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      <View style={styles.inputRow}>
+          {isRecording && <View style={styles.recordingDot} />}
+          <Text style={styles.recordingText} numberOfLines={1}>
+            {isRecording
+              ? `Gravando ${recordingSeconds}s de ${maxRecordingSeconds}s`
+              : 'Preparando o microfone...'}
+          </Text>
+        </View>
+      ) : (
         <TextInput
           testID="chat-message-input"
           ref={inputRef}
           style={styles.input}
           value={value}
           onChangeText={onChangeText}
-          placeholder="Digite sua mensagem..."
-          placeholderTextColor={colors.chat.placeholder}
+          placeholder={voiceEnabled ? VOICE_HINT : TEXT_HINT}
+          placeholderTextColor={colors.textTertiary}
           returnKeyType="send"
           onSubmitEditing={onSend}
           blurOnSubmit={false}
           multiline={false}
           maxLength={2000}
-          editable={!isTextDisabled && !isRecording}
+          editable={!loading}
           keyboardType={
             conversationState === 'AGUARDANDO_ID_AGENDAMENTO'
               ? 'numeric'
@@ -154,32 +125,38 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
           }
           accessibilityLabel="Campo de mensagem"
           accessibilityHint={
-            isRecording
-              ? 'A gravação está em andamento. Toque no microfone para enviar.'
-              : 'Digite e pressione enviar ou Enter'
+            voiceEnabled
+              ? 'Digite e pressione enviar, ou deixe vazio e toque no microfone para falar'
+              : 'Digite e pressione enviar'
           }
         />
-        <TouchableOpacity
-          testID="chat-send-button"
-          style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
-          onPress={onSend}
-          disabled={!canSend}
-          accessibilityRole="button"
-          accessibilityLabel="Enviar mensagem"
-          accessibilityState={{ disabled: !canSend, busy: loading }}>
-          {loading ? (
-            <ActivityIndicator size="small" color={colors.chat.accentText} />
-          ) : (
-            <FontAwesome
-              name="send"
-              size={15}
-              color={
-                canSend ? colors.chat.textOnAccent : colors.chat.textSecondary
-              }
-            />
-          )}
-        </TouchableOpacity>
-      </View>
+      )}
+
+      <TouchableOpacity
+        testID="chat-send-button"
+        style={[
+          styles.roundButton,
+          isActionDisabled && styles.roundButtonDisabled,
+        ]}
+        onPress={isVoiceMode ? onVoicePress : onSend}
+        disabled={isActionDisabled}
+        hitSlop={6}
+        accessibilityRole="button"
+        accessibilityLabel={actionLabel}
+        accessibilityState={{
+          disabled: isActionDisabled,
+          busy: loading || isVoicePreparing,
+        }}>
+        {loading || isVoicePreparing ? (
+          <ActivityIndicator size="small" color={colors.textOnAccent} />
+        ) : (
+          <FontAwesome
+            name={actionIcon}
+            size={14}
+            color={colors.textOnAccent}
+          />
+        )}
+      </TouchableOpacity>
     </View>
   );
 };

@@ -1,9 +1,14 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet } from 'react-native';
 import { ChatWindow, TYPING_CAPTION } from '../ChatWindow/ChatWindow';
 import { VOICE_HINT } from '../ChatWindow/ChatInputBar/ChatInputBar';
 import darkScheme from '@theme/dark';
+
+jest.mock('@assets/DelBicos_Corujinha2.svg', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: () => <View testID="owl-logo" /> };
+});
 
 let mockSession: Record<string, unknown> = {};
 
@@ -66,28 +71,24 @@ describe('ChatWindow', () => {
     mockSession = buildSession();
   });
 
-  it('deve montar o fundo em gradiente com o brilho laranja do tema', () => {
-    const { UNSAFE_getAllByType } = render(<ChatWindow />);
-    const [background, glow] = UNSAFE_getAllByType(LinearGradient);
+  it('deve usar o fundo de página do sistema, como o chat entre usuários', () => {
+    const { toJSON } = render(<ChatWindow />);
+    const root = toJSON() as { props: { style: unknown } };
 
-    expect(background.props.colors).toEqual([
-      darkScheme.chat.backgroundTop,
-      darkScheme.chat.backgroundMid,
-      darkScheme.chat.backgroundMid,
-    ]);
-    expect(glow.props.colors[2]).toBe(darkScheme.chat.glow);
-    expect(glow.props.end).toEqual({ x: 1, y: 1 });
+    expect(StyleSheet.flatten(root.props.style as never)).toMatchObject({
+      backgroundColor: darkScheme.pageBackground,
+    });
   });
 
   it('deve exibir cabeçalho, estado vazio e a dica de voz', () => {
-    const { getByText } = render(<ChatWindow />);
+    const { getByText, getByPlaceholderText } = render(<ChatWindow />);
 
     expect(getByText('Assistente DelBicos')).toBeTruthy();
     expect(getByText('online agora')).toBeTruthy();
     expect(
       getByText('Olá! Como posso ajudar com seus agendamentos?'),
     ).toBeTruthy();
-    expect(getByText(VOICE_HINT)).toBeTruthy();
+    expect(getByPlaceholderText(VOICE_HINT)).toBeTruthy();
   });
 
   it('deve mostrar o "digitando" com a legenda enquanto o assistente responde', () => {

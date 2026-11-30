@@ -30,10 +30,7 @@ const ChatBotScreen: React.FC = () => {
   return (
     <SafeAreaView
       edges={['left', 'right']}
-      style={[
-        styles.container,
-        { backgroundColor: colors.chat.backgroundTop },
-      ]}>
+      style={[styles.container, { backgroundColor: colors.pageBackground }]}>
       <ChatWindow onClose={closeChat} closeLabel="Fechar" />
     </SafeAreaView>
   );
