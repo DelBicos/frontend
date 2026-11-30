@@ -1,6 +1,9 @@
 import { Platform, StyleSheet } from 'react-native';
 import { ColorsType } from '@theme/types';
 
+/** Botões redondos do rodapé (enviar/gravar e descartar). */
+const ROUND_BUTTON_SIZE = 32;
+
 export const createStyles = (colors: ColorsType) =>
   StyleSheet.create({
     container: {
@@ -194,83 +197,65 @@ export const createStyles = (colors: ColorsType) =>
     },
     // ── Footer ────────────────────────────────────────────────────────────
     footer: {
-      marginTop: 12,
-      paddingHorizontal: 16,
-      paddingTop: 14,
-      paddingBottom: 12,
-      gap: 10,
-      borderTopWidth: 1,
-      borderTopColor: colors.chat.glassBorder,
-    },
-    voiceRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-    },
-    micButton: {
-      width: 28,
-      height: 28,
-      borderRadius: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.chat.micSurface,
-    },
-    micButtonRecording: {
-      backgroundColor: colors.chat.accent,
-    },
-    voiceHint: {
-      flex: 1,
-      fontSize: 12,
-      lineHeight: 16,
-      fontFamily: 'CenturyGothic-Regular',
-      color: colors.chat.textPrimary,
-    },
-    voiceCancel: {
-      paddingHorizontal: 10,
-      minHeight: 32,
-      borderRadius: 16,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      borderWidth: 1,
-      borderColor: colors.chat.glassBorder,
-    },
-    voiceCancelText: {
-      fontSize: 12,
-      fontFamily: 'CenturyGothic-Bold',
-      color: colors.chat.textPrimary,
-    },
-    inputRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.divider,
+      backgroundColor: colors.pageBackground,
     },
     input: {
       flex: 1,
-      height: 44,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: colors.chat.glassBorder,
-      backgroundColor: colors.chat.glassFill,
-      paddingHorizontal: 14,
+      minHeight: ROUND_BUTTON_SIZE,
+      paddingHorizontal: 12,
+      paddingVertical: Platform.OS === 'ios' ? 7 : 4,
+      borderRadius: 16,
+      backgroundColor: colors.inputBackground,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderColor,
       fontSize: 14,
-      fontFamily: 'CenturyGothic-Regular',
-      color: colors.chat.textPrimary,
+      fontFamily: 'Afacad-Regular',
+      color: colors.primaryBlack,
       ...Platform.select({
         web: { outlineStyle: 'none' } as object,
       }),
     },
-    sendButton: {
-      width: 44,
-      height: 44,
-      borderRadius: 14,
+    // Ocupa o lugar do campo de texto enquanto o áudio é preparado/gravado.
+    recordingInfo: {
+      flex: 1,
+      minHeight: ROUND_BUTTON_SIZE,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingHorizontal: 12,
+      borderRadius: 16,
+      backgroundColor: colors.inputBackground,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderColor,
+    },
+    recordingDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primaryRed,
+    },
+    recordingText: {
+      flex: 1,
+      fontSize: 14,
+      fontFamily: 'Afacad-Regular',
+      color: colors.primaryBlack,
+    },
+    roundButton: {
+      width: ROUND_BUTTON_SIZE,
+      height: ROUND_BUTTON_SIZE,
+      borderRadius: ROUND_BUTTON_SIZE / 2,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.chat.accent,
+      backgroundColor: colors.primaryOrange,
     },
-    sendButtonDisabled: {
-      backgroundColor: colors.chat.glassFill,
-      borderWidth: 1,
-      borderColor: colors.chat.glassBorder,
+    roundButtonDisabled: {
+      opacity: 0.5,
     },
   });

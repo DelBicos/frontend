@@ -80,14 +80,14 @@ describe('ChatWindow', () => {
   });
 
   it('deve exibir cabeçalho, estado vazio e a dica de voz', () => {
-    const { getByText } = render(<ChatWindow />);
+    const { getByText, getByPlaceholderText } = render(<ChatWindow />);
 
     expect(getByText('Assistente DelBicos')).toBeTruthy();
     expect(getByText('online agora')).toBeTruthy();
     expect(
       getByText('Olá! Como posso ajudar com seus agendamentos?'),
     ).toBeTruthy();
-    expect(getByText(VOICE_HINT)).toBeTruthy();
+    expect(getByPlaceholderText(VOICE_HINT)).toBeTruthy();
   });
 
   it('deve mostrar o "digitando" com a legenda enquanto o assistente responde', () => {
