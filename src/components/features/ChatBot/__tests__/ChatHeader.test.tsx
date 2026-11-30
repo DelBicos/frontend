@@ -2,6 +2,11 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ChatHeader } from '../ChatWindow/ChatHeader';
 
+jest.mock('@assets/DelBicos_Corujinha2.svg', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: () => <View testID="owl-logo" /> };
+});
+
 describe('ChatHeader', () => {
   // ─── IDENTIDADE ──────────────────────────────────────
   it('deve exibir o nome do assistente e o status "online agora"', () => {
@@ -12,6 +17,14 @@ describe('ChatHeader', () => {
     expect(getByText('Assistente DelBicos')).toBeTruthy();
     expect(getByText('online agora')).toBeTruthy();
     expect(queryByText('Agendamentos via chat')).toBeNull();
+  });
+
+  it('deve usar a corujinha da DelBicos como avatar', () => {
+    const { getByTestId } = render(<ChatHeader onClear={jest.fn()} />);
+
+    expect(
+      getByTestId('owl-logo', { includeHiddenElements: true }),
+    ).toBeTruthy();
   });
 
   it('deve marcar o nome do assistente como título para leitores de tela', () => {
