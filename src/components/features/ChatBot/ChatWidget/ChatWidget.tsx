@@ -3,6 +3,7 @@ import { View, Platform, useWindowDimensions } from 'react-native';
 import { useColors } from '@theme/ThemeProvider';
 import { useChatBotStore } from '@stores/ChatBot';
 import { ChatWindow } from '../ChatWindow';
+import { GuestChatWindow } from '../GuestChatWindow';
 import { OwlButton } from './OwlButton';
 import { createStyles, EDGE_GAP } from './styles';
 
@@ -14,6 +15,8 @@ const WINDOW_MAX_SCREEN_RATIO = 0.7;
 interface ChatWidgetProps {
   /** Distância do botão e da janela até a base da tela. Default: 80. */
   bottomOffset?: number;
+  /** Visitante sem login: usa o assistente público, sem sessão nem voz. */
+  guest?: boolean;
 }
 
 /**
@@ -23,12 +26,14 @@ interface ChatWidgetProps {
  */
 export const ChatWidget: React.FC<ChatWidgetProps> = ({
   bottomOffset = 80,
+  guest = false,
 }) => {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [open, setOpen] = useState(false);
-  const { messages } = useChatBotStore();
+  const { messages: sessionMessages, guestMessages } = useChatBotStore();
+  const messages = guest ? guestMessages : sessionMessages;
 
   // Conta mensagens do bot após a última mensagem do usuário (passagem única)
   const unreadCount = useMemo(() => {
@@ -76,7 +81,11 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
           { bottom: bottomOffset, width: windowWidth, height: windowHeight },
         ]}
         accessibilityLabel="Janela do assistente">
-        <ChatWindow onClose={minimizeWindow} closeLabel="Minimizar" />
+        {guest ? (
+          <GuestChatWindow onClose={minimizeWindow} />
+        ) : (
+          <ChatWindow onClose={minimizeWindow} closeLabel="Minimizar" />
+        )}
       </View>
     );
   }

@@ -3,13 +3,16 @@ import { StyleSheet } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ChatWidget } from '../ChatWidget/ChatWidget';
 
-let mockMessages: { id: string; role: 'user' | 'bot'; text: string }[] = [];
+type MockMessage = { id: string; role: 'user' | 'bot'; text: string };
+let mockMessages: MockMessage[] = [];
+let mockGuestMessages: MockMessage[] = [];
 
 jest.mock('@stores/ChatBot', () => ({
   // O balão diário fica de fora aqui (o dia salvo ainda não foi lido);
   // ele tem testes próprios em OwlButton.test.tsx.
   useChatBotStore: () => ({
     messages: mockMessages,
+    guestMessages: mockGuestMessages,
     hasHydrated: false,
     introShownOn: null,
     markIntroShown: jest.fn(),
@@ -19,6 +22,11 @@ jest.mock('@stores/ChatBot', () => ({
 jest.mock('@assets/DelBicos_Corujinha2.svg', () => {
   const { View } = jest.requireActual('react-native');
   return { __esModule: true, default: () => <View testID="owl-logo" /> };
+});
+
+jest.mock('../GuestChatWindow', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { GuestChatWindow: () => <Text>Conversa de visitante</Text> };
 });
 
 jest.mock('../ChatWindow', () => {
@@ -35,6 +43,7 @@ jest.mock('../ChatWindow', () => {
 describe('ChatWidget', () => {
   beforeEach(() => {
     mockMessages = [];
+    mockGuestMessages = [];
   });
 
   it('deve mostrar a corujinha da DelBicos no botão flutuante', () => {
@@ -76,5 +85,26 @@ describe('ChatWidget', () => {
     const { getByText } = render(<ChatWidget />);
 
     expect(getByText('2')).toBeTruthy();
+  });
+
+  it('abre a conversa de visitante e conta só as respostas dela', () => {
+    mockMessages = [
+      { id: '1', role: 'user', text: 'oi' },
+      { id: '2', role: 'bot', text: 'olá' },
+    ];
+    mockGuestMessages = [
+      { id: 'g1', role: 'user', text: 'limpeza' },
+      { id: 'g2', role: 'bot', text: 'Encontrei' },
+      { id: 'g3', role: 'bot', text: 'Entre para agendar' },
+    ];
+    const { getByText, getByTestId, queryByText } = render(
+      <ChatWidget guest />,
+    );
+
+    expect(getByText('2')).toBeTruthy();
+    fireEvent.press(getByTestId('chat-widget-button'));
+
+    expect(getByText('Conversa de visitante')).toBeTruthy();
+    expect(queryByText('Conversa')).toBeNull();
   });
 });
