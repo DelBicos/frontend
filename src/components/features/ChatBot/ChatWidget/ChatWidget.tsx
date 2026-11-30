@@ -5,7 +5,7 @@ import { useChatBotStore } from '@stores/ChatBot';
 import { ChatWindow } from '../ChatWindow';
 import { GuestChatWindow } from '../GuestChatWindow';
 import { OwlButton } from './OwlButton';
-import { createStyles, EDGE_GAP } from './styles';
+import { createStyles, EDGE_GAP, WEB_WINDOW_RIGHT } from './styles';
 
 const WINDOW_MAX_WIDTH = 360;
 const WINDOW_MAX_HEIGHT = 520;
@@ -67,7 +67,11 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
   }, [open, minimizeWindow]);
 
   if (open) {
-    const windowWidth = Math.min(WINDOW_MAX_WIDTH, screenWidth - EDGE_GAP * 2);
+    const rightGap = Platform.OS === 'web' ? WEB_WINDOW_RIGHT : EDGE_GAP;
+    const windowWidth = Math.min(
+      WINDOW_MAX_WIDTH,
+      screenWidth - rightGap - EDGE_GAP,
+    );
     const windowHeight = Math.min(
       WINDOW_MAX_HEIGHT,
       Math.round(screenHeight * WINDOW_MAX_SCREEN_RATIO),

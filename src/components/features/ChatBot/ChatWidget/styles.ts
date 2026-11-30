@@ -1,9 +1,15 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { ColorsType } from '@theme/types';
 
 export const FAB_SIZE = 56;
 /** Distância da janela e do botão até a borda direita da tela. */
 export const EDGE_GAP = 16;
+/**
+ * No web, a janela fica mais afastada da borda direita para não ficar sob o
+ * botão do VLibras (~50 px fixos na lateral direita, no meio da tela).
+ * O botão da corujinha fica no canto de baixo e não colide com ele.
+ */
+export const WEB_WINDOW_RIGHT = 64;
 
 export const createStyles = (colors: ColorsType) =>
   StyleSheet.create({
@@ -72,7 +78,7 @@ export const createStyles = (colors: ColorsType) =>
     // não cobre a tela nem escurece o fundo.
     window: {
       position: 'absolute',
-      right: EDGE_GAP,
+      right: Platform.OS === 'web' ? WEB_WINDOW_RIGHT : EDGE_GAP,
       zIndex: 998,
       borderRadius: 12,
       overflow: 'hidden',
