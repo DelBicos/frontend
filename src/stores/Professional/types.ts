@@ -11,19 +11,24 @@ export interface ListedProfessional {
   location: string;
   distance?: number;
   offeredServices: string[];
+  verified?: boolean;
 }
 
+/**
+ * Endereco do perfil publico: so bairro/cidade/estado e coordenadas
+ * aproximadas (o backend nao expoe rua, numero nem CEP).
+ */
 export interface Address {
-  id: number;
+  id?: number;
   lat?: number;
   lng?: number;
-  street: string;
-  number: string;
+  street?: string;
+  number?: string;
   complement?: string;
-  neighborhood: string;
+  neighborhood?: string;
   city: string;
   state: string;
-  zipcode: string;
+  zipcode?: string;
 }
 
 export interface Subcategory {
@@ -60,8 +65,26 @@ export interface Review {
   id: number;
   rating?: number;
   review?: string;
-  start_time: string;
+  /** Legado: o perfil publico envia createdAt/updatedAt. */
+  start_time?: string;
+  createdAt?: string;
+  updatedAt?: string;
   Client: AppointmentClient;
+  Service?: { title: string };
+}
+
+export interface GalleryItem {
+  id: number;
+  professional_id: number;
+  url: string;
+  description?: string;
+  active?: boolean;
+}
+
+export interface AmenityItem {
+  id: number;
+  name: string;
+  icon?: string;
 }
 
 export interface Professional {
@@ -79,9 +102,16 @@ export interface Professional {
   MainAddress?: Address;
   Services: Service[];
   Appointments: Review[];
+  Gallery?: GalleryItem[];
+  Amenities?: AmenityItem[];
 
   // Raio de atendimento
   service_radius_km?: number;
+
+  /** Identidade verificada por um administrador. */
+  verified?: boolean;
+  /** Agendamentos confirmados que o profissional cancelou. */
+  cancellations_count?: number;
 
   // Dados calculados
   rating?: number;

@@ -30,6 +30,8 @@ export type ChatMessage = {
   created_at: string;
   // Marca mensagens enviadas otimisticamente e ainda não confirmadas pelo servidor
   pending?: boolean;
+  /** O servidor recusou ou não confirmou o envio; pode ser reenviada. */
+  failed?: boolean;
 };
 
 export type FetchMessagesResult = {
@@ -39,11 +41,15 @@ export type FetchMessagesResult = {
   role: ChatRole;
 };
 
+export type FetchRoomsOptions = {
+  forceRefresh?: boolean;
+};
+
 export type ChatStore = {
   conversations: Conversation[];
   loadingRooms: boolean;
   error: string | null;
-  fetchRooms: () => Promise<void>;
+  fetchRooms: (options?: FetchRoomsOptions) => Promise<void>;
   fetchMessages: (
     roomId: number,
     cursor?: string,

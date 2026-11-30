@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { FontAwesome } from '@expo/vector-icons';
@@ -40,15 +41,16 @@ const ChatRoomListPanel: React.FC<ChatRoomListPanelProps> = ({
   const styles = createListPanelStyles(colors);
   const { conversations, loadingRooms, error, fetchRooms } = useChatStore();
 
-  useEffect(() => {
-    fetchRooms();
-  }, [fetchRooms]);
-
   useFocusEffect(
     useCallback(() => {
-      fetchRooms();
+      void fetchRooms();
     }, [fetchRooms]),
   );
+
+  const handleRefresh = useCallback(() => {
+    if (loadingRooms) return;
+    void fetchRooms({ forceRefresh: true });
+  }, [loadingRooms, fetchRooms]);
 
   const renderItem = ({ item }: { item: Conversation }) => {
     const name = item.correspondent?.name ?? 'Conversa';
@@ -66,7 +68,7 @@ const ChatRoomListPanel: React.FC<ChatRoomListPanelProps> = ({
             <Image source={{ uri: avatar }} style={styles.avatar} />
           ) : (
             <View style={styles.avatarFallback}>
-              <FontAwesome name="user" size={22} color={colors.primaryWhite} />
+              <FontAwesome name="user" size={22} color="#000000" />
             </View>
           )}
         </View>
@@ -126,12 +128,18 @@ const ChatRoomListPanel: React.FC<ChatRoomListPanelProps> = ({
       <FlatList
         data={conversations}
         keyExtractor={(item) => String(item.room_id)}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS !== 'web'}
         renderItem={renderItem}
         contentContainerStyle={
-          conversations.length === 0 ? styles.emptyContainer : styles.listContent
+          conversations.length === 0
+            ? styles.emptyContainer
+            : styles.listContent
         }
         refreshing={loadingRooms}
-        onRefresh={fetchRooms}
+        onRefresh={handleRefresh}
         ListEmptyComponent={
           !loadingRooms ? (
             <View style={styles.centered}>

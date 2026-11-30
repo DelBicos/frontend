@@ -2,6 +2,7 @@ import { ColorsType } from './types';
 
 const lightColors: ColorsType = {
   primaryBlue: '#005A93',
+  brandBlue: '#005A93',
   primaryOrange: '#FC8200',
   primaryBlack: '#000000',
   primaryGreen: '#2E7D32',
@@ -17,6 +18,9 @@ const lightColors: ColorsType = {
   textSecondary: '#6B7280',
   textTertiary: '#9CA3AF',
   backgroundElevated: '#FFFFFF',
+  pageBackground: '#DDE6F0',
+  textOnAccent: '#000000',
+  textOnImage: '#FFFFFF',
 
   successBackground: '#D4EDDA',
   successText: '#155724',
@@ -41,6 +45,26 @@ const lightColors: ColorsType = {
     readMessage: '#666666',
     cardBackground: '#FFFFFF',
     modalBackground: '#FFFFFF',
+  },
+
+  chat: {
+    backgroundTop: '#F4F7FC',
+    backgroundMid: '#E6EDF7',
+    glow: 'rgba(252,130,0,0.16)',
+    glowFade: 'rgba(252,130,0,0)',
+    glassBorder: 'rgba(30,42,68,0.10)',
+    glassFill: 'rgba(255,255,255,0.70)',
+    surface: '#DCE4F0',
+    micSurface: '#D3DDEB',
+    micIcon: '#1E2A44',
+    accent: '#FC8200',
+    accentText: '#A35200',
+    textOnAccent: '#111111',
+    iconOnAccent: '#FFFFFF',
+    textPrimary: '#1E2A44',
+    textSecondary: '#556075',
+    placeholder: '#5F6980',
+    typingDot: 'rgba(30,42,68,0.55)',
   },
 };
 
