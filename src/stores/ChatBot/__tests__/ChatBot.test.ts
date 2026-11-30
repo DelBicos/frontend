@@ -154,4 +154,84 @@ describe('ChatBotStore - sessao local', () => {
       rateLimitResetAt: null,
     });
   });
+
+  it('registra o dia em que o balão de apresentação apareceu e o mantém após limpar a sessão', () => {
+    useChatBotStore.getState().markIntroShown('2026-11-30');
+    useChatBotStore.getState().clearSession();
+
+    expect(useChatBotStore.getState().introShownOn).toBe('2026-11-30');
+  });
+});
+
+describe('ChatBotStore - visitante', () => {
+  beforeEach(() => {
+    useChatBotStore.getState().clearGuestChat();
+  });
+
+  it('envia ao assistente público e guarda a resposta com as opções', async () => {
+    http.post.mockResolvedValue({
+      data: {
+        message: 'Encontrei estes serviços',
+        state: 'VISITANTE',
+        requires_login: true,
+        service_options: ['Faxina', 'Limpeza pós-obra'],
+      },
+    });
+
+    await useChatBotStore.getState().sendGuestMessage('limpeza');
+
+    expect(http.post).toHaveBeenCalledWith(
+      '/api/chat/bot/guest/message',
+      expect.objectContaining({ message: 'limpeza' }),
+    );
+    const state = useChatBotStore.getState();
+    expect(state.guestMessages.map((m) => [m.role, m.text])).toEqual([
+      ['user', 'limpeza'],
+      ['bot', 'Encontrei estes serviços'],
+    ]);
+    expect(state.guestMessages[1].quickReplies).toEqual([
+      { label: 'Faxina', value: 'Faxina' },
+      { label: 'Limpeza pós-obra', value: 'Limpeza pós-obra' },
+    ]);
+    expect(state).toMatchObject({
+      guestLoading: false,
+      guestError: null,
+      guestRequiresLogin: true,
+    });
+    // A conversa de quem está logado não é tocada.
+    expect(state.messages).toEqual([]);
+  });
+
+  it('avisa sobre o limite de mensagens (429)', async () => {
+    http.post.mockRejectedValue(
+      Object.assign(new Error('limit'), {
+        isAxiosError: true,
+        response: { status: 429 },
+      }),
+    );
+
+    await useChatBotStore.getState().sendGuestMessage('oi');
+
+    expect(useChatBotStore.getState()).toMatchObject({
+      guestLoading: false,
+      guestError:
+        'Muitas mensagens enviadas. Aguarde um momento antes de continuar.',
+    });
+  });
+
+  it('mostra erro genérico em outras falhas e limpa a conversa depois', async () => {
+    http.post.mockRejectedValue(new Error('rede'));
+
+    await useChatBotStore.getState().sendGuestMessage('oi');
+    expect(useChatBotStore.getState().guestError).toBe(
+      'Não foi possível enviar a mensagem. Tente novamente.',
+    );
+
+    useChatBotStore.getState().clearGuestChat();
+    expect(useChatBotStore.getState()).toMatchObject({
+      guestMessages: [],
+      guestError: null,
+      guestRequiresLogin: false,
+    });
+  });
 });

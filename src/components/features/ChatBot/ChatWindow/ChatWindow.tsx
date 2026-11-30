@@ -12,9 +12,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  StyleSheet,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { FontAwesome } from '@expo/vector-icons';
 import { useColors } from '@theme/ThemeProvider';
 import { useChatSession } from '@hooks/useChatSession';
@@ -314,27 +312,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      {/* Navy gradient (top → middle) with a soft orange glow from the
-          bottom-right corner, as if light came from outside the card. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[
-          colors.chat.backgroundTop,
-          colors.chat.backgroundMid,
-          colors.chat.backgroundMid,
-        ]}
-        locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
-        pointerEvents="none"
-        colors={[colors.chat.glowFade, colors.chat.glowFade, colors.chat.glow]}
-        locations={[0, 0.6, 1]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
       <ChatHeader
         onClear={restartConversation}
         restartDisabled={isRestarting || isRecording || isVoicePreparing}
@@ -353,8 +330,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           <View style={styles.emptyState}>
             <FontAwesome
               name="comment-o"
-              size={36}
-              color={colors.chat.textSecondary}
+              size={32}
+              color={colors.textSecondary}
             />
             <Text style={styles.emptyText}>
               Olá! Como posso ajudar com seus agendamentos?

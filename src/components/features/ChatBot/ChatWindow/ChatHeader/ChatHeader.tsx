@@ -1,8 +1,12 @@
 import React, { useMemo } from 'react';
-import { Platform, View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useColors } from '@theme/ThemeProvider';
+import OwlLogo from '@assets/DelBicos_Corujinha2.svg';
 import { createStyles } from '../styles';
+
+/** Avatar do assistente: a corujinha redonda da DelBicos. */
+const AVATAR_SIZE = 36;
 
 interface ChatHeaderProps {
   /** Limpa todas as mensagens e reinicia a sessão. */
@@ -11,14 +15,13 @@ interface ChatHeaderProps {
   restartDisabled?: boolean;
   /** Fecha ou minimiza o painel atual. */
   onClose?: () => void;
-  /** Rótulo visível da ação de saída no mobile. */
+  /** Rótulo da ação de saída, lido pelos leitores de tela. */
   closeLabel?: 'Fechar' | 'Minimizar';
 }
 
 /**
- * Cabeçalho do painel do chatbot:
- * avatar na cor da marca, nome, status, botão reiniciar, botão fechar
- * (opcional) e a divisória que separa o cabeçalho da conversa.
+ * Cabeçalho do chatbot no mesmo formato do chat entre usuários:
+ * avatar, nome, status e ações compactas (reiniciar e fechar/minimizar).
  */
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onClear,
@@ -28,83 +31,62 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 }) => {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const isNative = Platform.OS !== 'web';
 
   return (
-    <>
-      <View style={[styles.header, isNative && styles.headerMobile]}>
-        <View style={styles.botInfo}>
-          <View
-            style={styles.botAvatar}
-            accessible={false}
-            importantForAccessibility="no-hide-descendants">
-            <FontAwesome
-              name="comment-o"
-              size={12}
-              color={colors.chat.iconOnAccent}
-            />
-          </View>
-          <View style={styles.botText}>
-            <Text
-              style={styles.botName}
-              numberOfLines={1}
-              accessibilityRole="header">
-              Assistente DelBicos
-            </Text>
-            <Text style={styles.botStatus} numberOfLines={1}>
-              online agora
-            </Text>
-          </View>
-        </View>
-
-        <View
-          style={[
-            styles.headerActions,
-            isNative && styles.headerActionsMobile,
-          ]}>
-          <TouchableOpacity
-            onPress={onClear}
-            style={[
-              styles.headerActionButton,
-              styles.restartButton,
-              restartDisabled && styles.headerActionDisabled,
-            ]}
-            disabled={restartDisabled}
-            accessibilityRole="button"
-            accessibilityLabel="Reiniciar conversa"
-            accessibilityHint="Apaga o andamento atual e inicia uma nova conversa"
-            accessibilityState={{ disabled: restartDisabled }}>
-            <FontAwesome
-              name="refresh"
-              size={14}
-              color={colors.chat.accentText}
-            />
-            <Text style={styles.restartText}>Reiniciar</Text>
-          </TouchableOpacity>
-
-          {onClose && (
-            <TouchableOpacity
-              onPress={onClose}
-              style={[styles.headerActionButton, styles.closeButton]}
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel={`${closeLabel} chat`}
-              accessibilityHint={
-                closeLabel === 'Minimizar'
-                  ? 'Fecha o painel sem apagar a conversa'
-                  : 'Sai da tela do assistente'
-              }>
-              <FontAwesome
-                name={closeLabel === 'Minimizar' ? 'chevron-down' : 'times'}
-                size={16}
-                color={colors.chat.textPrimary}
-              />
-              {isNative && <Text style={styles.closeText}>{closeLabel}</Text>}
-            </TouchableOpacity>
-          )}
-        </View>
+    <View style={styles.header}>
+      <View accessible={false} importantForAccessibility="no-hide-descendants">
+        <OwlLogo width={AVATAR_SIZE} height={AVATAR_SIZE} />
       </View>
-      <View style={styles.headerDivider} />
-    </>
+
+      <View style={styles.botText}>
+        <Text
+          style={styles.botName}
+          numberOfLines={1}
+          accessibilityRole="header">
+          Assistente DelBicos
+        </Text>
+        <Text style={styles.botStatus} numberOfLines={1}>
+          online agora
+        </Text>
+      </View>
+
+      <View style={styles.headerActions}>
+        <TouchableOpacity
+          onPress={onClear}
+          style={[
+            styles.headerActionButton,
+            restartDisabled && styles.headerActionDisabled,
+          ]}
+          disabled={restartDisabled}
+          // 32 px + 6 px de cada lado = 44 px de área de toque.
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel="Reiniciar conversa"
+          accessibilityHint="Apaga o andamento atual e inicia uma nova conversa"
+          accessibilityState={{ disabled: restartDisabled }}>
+          <FontAwesome name="refresh" size={16} color={colors.textSecondary} />
+        </TouchableOpacity>
+
+        {onClose && (
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.headerActionButton}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={`${closeLabel} chat`}
+            accessibilityHint={
+              closeLabel === 'Minimizar'
+                ? 'Fecha a janela sem apagar a conversa'
+                : 'Sai da tela do assistente'
+            }>
+            <FontAwesome
+              name={closeLabel === 'Minimizar' ? 'minus' : 'times'}
+              size={16}
+              color={colors.textSecondary}
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
   );
 };
