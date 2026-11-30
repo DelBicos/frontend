@@ -1,17 +1,25 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'expo-zustand-persist';
+import { isAxiosError } from 'axios';
 import { backendHttpClient } from '@lib/helpers/httpClient';
+import { getClientTimezone } from '@lib/helpers/datetime';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { localId } from '@utils/chatSession';
 import {
   ChatBotStore,
   ChatBotMessage,
   ChatBotState,
   ChatBotContext,
   VoiceCommandResponse,
+  GuestMessageResponse,
 } from './types';
 
 /** O backend pode fazer duas tentativas de transcricao em ate 45 s. */
 const VOICE_TIMEOUT_MS = 60_000;
+
+const GUEST_ERROR = 'Não foi possível enviar a mensagem. Tente novamente.';
+const GUEST_RATE_LIMIT_ERROR =
+  'Muitas mensagens enviadas. Aguarde um momento antes de continuar.';
 
 export const useChatBotStore = create<ChatBotStore>()(
   persist(
@@ -81,6 +89,64 @@ export const useChatBotStore = create<ChatBotStore>()(
       setHasHydrated: (hasHydrated: boolean) => set({ hasHydrated }),
 
       markIntroShown: (day: string) => set({ introShownOn: day }),
+
+      guestMessages: [],
+      guestLoading: false,
+      guestError: null,
+      guestRequiresLogin: false,
+
+      sendGuestMessage: async (text: string) => {
+        const userMessage: ChatBotMessage = {
+          id: localId(),
+          role: 'user',
+          text,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          guestMessages: [...state.guestMessages, userMessage],
+          guestLoading: true,
+          guestError: null,
+          guestRequiresLogin: false,
+        }));
+
+        try {
+          const { data } = await backendHttpClient.post<GuestMessageResponse>(
+            '/api/chat/bot/guest/message',
+            { message: text, timezone: getClientTimezone() },
+          );
+          const botMessage: ChatBotMessage = {
+            id: localId(),
+            role: 'bot',
+            text: data.message,
+            createdAt: new Date().toISOString(),
+            quickReplies: data.service_options.map((title) => ({
+              label: title,
+              value: title,
+            })),
+          };
+          set((state) => ({
+            guestMessages: [...state.guestMessages, botMessage],
+            guestRequiresLogin: data.requires_login,
+          }));
+        } catch (error) {
+          set({
+            guestError:
+              isAxiosError(error) && error.response?.status === 429
+                ? GUEST_RATE_LIMIT_ERROR
+                : GUEST_ERROR,
+          });
+        } finally {
+          set({ guestLoading: false });
+        }
+      },
+
+      clearGuestChat: () =>
+        set({
+          guestMessages: [],
+          guestLoading: false,
+          guestError: null,
+          guestRequiresLogin: false,
+        }),
 
       /** Zera sessionId e state sem apagar o histórico de mensagens. */
       resetSession: () =>

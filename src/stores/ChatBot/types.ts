@@ -208,6 +208,14 @@ export interface SendVoiceCommandInput {
   selectedTime?: string;
 }
 
+/** Resposta de POST /api/chat/bot/guest/message (visitante, sem sessão). */
+export interface GuestMessageResponse {
+  message: string;
+  state: 'VISITANTE';
+  requires_login: boolean;
+  service_options: string[];
+}
+
 export interface ChatBotStore {
   /** Envia o audio ao backend, que transcreve e executa o comando. */
   submitVoiceAudio: (
@@ -249,6 +257,17 @@ export interface ChatBotStore {
   setHasHydrated: (hydrated: boolean) => void;
   /** Registra que o balão de apresentação já apareceu no dia informado. */
   markIntroShown: (day: string) => void;
+
+  // ── Visitante (sem login): conversa só em memória, sem sessão no backend ──
+  guestMessages: ChatBotMessage[];
+  guestLoading: boolean;
+  guestError: string | null;
+  /** A última resposta pediu para entrar na conta (agendar, consultar...). */
+  guestRequiresLogin: boolean;
+  /** Envia a mensagem do visitante ao assistente público. */
+  sendGuestMessage: (text: string) => Promise<void>;
+  /** Apaga a conversa do visitante. */
+  clearGuestChat: () => void;
   /** Zera sessionId e state sem apagar o histórico de mensagens. */
   resetSession: () => void;
   /** Zera tudo (mensagens incluídas). */
