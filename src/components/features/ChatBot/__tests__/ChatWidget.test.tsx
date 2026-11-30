@@ -6,7 +6,14 @@ import { ChatWidget } from '../ChatWidget/ChatWidget';
 let mockMessages: { id: string; role: 'user' | 'bot'; text: string }[] = [];
 
 jest.mock('@stores/ChatBot', () => ({
-  useChatBotStore: () => ({ messages: mockMessages }),
+  // O balão diário fica de fora aqui (o dia salvo ainda não foi lido);
+  // ele tem testes próprios em OwlButton.test.tsx.
+  useChatBotStore: () => ({
+    messages: mockMessages,
+    hasHydrated: false,
+    introShownOn: null,
+    markIntroShown: jest.fn(),
+  }),
 }));
 
 jest.mock('@assets/DelBicos_Corujinha2.svg', () => {

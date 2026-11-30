@@ -43,6 +43,31 @@ export const createStyles = (colors: ColorsType) =>
       fontSize: 11,
       fontFamily: 'Afacad-SemiBold',
     },
+    // Balão de apresentação à esquerda da corujinha; o canto reto aponta
+    // para o botão, como os balões do chat.
+    intro: {
+      position: 'absolute',
+      right: FAB_SIZE + 12,
+      bottom: 4,
+      width: 230,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 16,
+      borderBottomRightRadius: 4,
+      backgroundColor: colors.cardBackground,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderColor,
+      shadowColor: colors.primaryBlack,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.15,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    introText: {
+      fontSize: 14,
+      fontFamily: 'Afacad-Regular',
+      color: colors.primaryBlack,
+    },
     // Janela pequena no canto, como os chats do LinkedIn e do Facebook:
     // não cobre a tela nem escurece o fundo.
     window: {

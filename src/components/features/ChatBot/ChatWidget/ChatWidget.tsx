@@ -1,16 +1,10 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Platform,
-  Text,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Platform, useWindowDimensions } from 'react-native';
 import { useColors } from '@theme/ThemeProvider';
 import { useChatBotStore } from '@stores/ChatBot';
-import OwlLogo from '@assets/DelBicos_Corujinha2.svg';
 import { ChatWindow } from '../ChatWindow';
-import { createStyles, EDGE_GAP, FAB_SIZE } from './styles';
+import { OwlButton } from './OwlButton';
+import { createStyles, EDGE_GAP } from './styles';
 
 const WINDOW_MAX_WIDTH = 360;
 const WINDOW_MAX_HEIGHT = 520;
@@ -88,22 +82,10 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
   }
 
   return (
-    <View style={[styles.fab, { bottom: bottomOffset }]}>
-      {unreadCount > 0 && (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            {unreadCount > 9 ? '9+' : String(unreadCount)}
-          </Text>
-        </View>
-      )}
-      <TouchableOpacity
-        testID="chat-widget-button"
-        style={styles.fabButton}
-        onPress={openWindow}
-        accessibilityRole="button"
-        accessibilityLabel="Abrir assistente de agendamentos">
-        <OwlLogo width={FAB_SIZE} height={FAB_SIZE} />
-      </TouchableOpacity>
-    </View>
+    <OwlButton
+      bottomOffset={bottomOffset}
+      unreadCount={unreadCount}
+      onPress={openWindow}
+    />
   );
 };
