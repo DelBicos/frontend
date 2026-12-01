@@ -4,6 +4,7 @@ import {
   formatShortDay,
   formatTime,
   initials,
+  ADVANCE_LOCK_HOURS,
   isSlotBookable,
   minBookingDate,
   nextDays,
@@ -14,16 +15,26 @@ import {
 describe('booking', () => {
   const now = new Date(2026, 8, 25, 20, 0).getTime(); // 25/09 20h
 
-  it('primeiro dia agendavel respeita as 12h de antecedencia', () => {
-    expect(minBookingDate(now)).toBe('2026-09-26');
-    expect(minBookingDate(new Date(2026, 8, 25, 8, 0).getTime())).toBe(
-      '2026-09-25',
+  it('com a trava ativa, o primeiro dia respeita as 12h de antecedencia', () => {
+    expect(minBookingDate(now, ADVANCE_LOCK_HOURS)).toBe('2026-09-26');
+    expect(
+      minBookingDate(new Date(2026, 8, 25, 8, 0).getTime(), ADVANCE_LOCK_HOURS),
+    ).toBe('2026-09-25');
+  });
+
+  it('com a trava ativa, o horario so e agendavel com 12h de antecedencia', () => {
+    expect(isSlotBookable('2026-09-26', '07:00', now, ADVANCE_LOCK_HOURS)).toBe(
+      false,
+    );
+    expect(isSlotBookable('2026-09-26', '08:00', now, ADVANCE_LOCK_HOURS)).toBe(
+      true,
     );
   });
 
-  it('horario so e agendavel com 12h de antecedencia', () => {
-    expect(isSlotBookable('2026-09-26', '07:00', now)).toBe(false);
-    expect(isSlotBookable('2026-09-26', '08:00', now)).toBe(true);
+  it('sem antecedencia, qualquer horario futuro e agendavel', () => {
+    expect(minBookingDate(now, 0)).toBe('2026-09-25');
+    expect(isSlotBookable('2026-09-25', '20:30', now, 0)).toBe(true);
+    expect(isSlotBookable('2026-09-25', '19:30', now, 0)).toBe(false);
   });
 
   it('formata data e duracao', () => {
