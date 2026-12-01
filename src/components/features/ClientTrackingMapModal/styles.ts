@@ -37,7 +37,7 @@ export const createStyles = (colors: ColorsType) =>
       marginTop: 2,
     },
     mapContainer: {
-      height: 280,
+      height: 420,
       position: 'relative',
       backgroundColor: colors.secondaryGray,
     },
