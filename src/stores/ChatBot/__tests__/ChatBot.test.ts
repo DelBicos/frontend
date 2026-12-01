@@ -235,3 +235,41 @@ describe('ChatBotStore - visitante', () => {
     });
   });
 });
+
+describe('ChatBotStore - abrir o assistente de outra tela', () => {
+  const GREETING = 'Em que posso ajudar?';
+
+  beforeEach(() => {
+    useChatBotStore.getState().clearGuestChat();
+    useChatBotStore.setState({ assistantOpen: false });
+  });
+
+  it('abre e fecha a janela', () => {
+    useChatBotStore.getState().openAssistant();
+    expect(useChatBotStore.getState().assistantOpen).toBe(true);
+
+    useChatBotStore.getState().setAssistantOpen(false);
+    expect(useChatBotStore.getState().assistantOpen).toBe(false);
+  });
+
+  it('começa a conversa do visitante com a saudação, sem repetir', () => {
+    useChatBotStore.getState().openAssistant(GREETING, true);
+    useChatBotStore.getState().openAssistant(GREETING, true);
+
+    const { guestMessages, messages, assistantOpen } =
+      useChatBotStore.getState();
+    expect(assistantOpen).toBe(true);
+    expect(guestMessages.map((m) => [m.role, m.text])).toEqual([
+      ['bot', GREETING],
+    ]);
+    expect(messages).toEqual([]);
+  });
+
+  it('usa a conversa de quem está logado quando não é visitante', () => {
+    useChatBotStore.getState().openAssistant(GREETING);
+
+    const { guestMessages, messages } = useChatBotStore.getState();
+    expect(messages.map((m) => m.text)).toEqual([GREETING]);
+    expect(guestMessages).toEqual([]);
+  });
+});

@@ -1,23 +1,35 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
+import { act, render, fireEvent } from '@testing-library/react-native';
 import { ChatWidget } from '../ChatWidget/ChatWidget';
 
 type MockMessage = { id: string; role: 'user' | 'bot'; text: string };
 let mockMessages: MockMessage[] = [];
 let mockGuestMessages: MockMessage[] = [];
 
-jest.mock('@stores/ChatBot', () => ({
-  // O balão diário fica de fora aqui (o dia salvo ainda não foi lido);
-  // ele tem testes próprios em OwlButton.test.tsx.
-  useChatBotStore: () => ({
-    messages: mockMessages,
-    guestMessages: mockGuestMessages,
-    hasHydrated: false,
-    introShownOn: null,
-    markIntroShown: jest.fn(),
-  }),
-}));
+jest.mock('@stores/ChatBot', () => {
+  // Estado real só para a janela aberta: o botão e o "minimizar" mudam o store.
+  const { create } = jest.requireActual('zustand');
+  const openStore = create(
+    (set: (state: { assistantOpen: boolean }) => void) => ({
+      assistantOpen: false,
+      setAssistantOpen: (open: boolean) => set({ assistantOpen: open }),
+    }),
+  );
+  return {
+    mockOpenStore: openStore,
+    // O balão diário fica de fora aqui (o dia salvo ainda não foi lido);
+    // ele tem testes próprios em OwlButton.test.tsx.
+    useChatBotStore: () => ({
+      ...openStore(),
+      messages: mockMessages,
+      guestMessages: mockGuestMessages,
+      hasHydrated: false,
+      introShownOn: null,
+      markIntroShown: jest.fn(),
+    }),
+  };
+});
 
 jest.mock('@assets/DelBicos_Corujinha2.svg', () => {
   const { View } = jest.requireActual('react-native');
@@ -44,6 +56,22 @@ describe('ChatWidget', () => {
   beforeEach(() => {
     mockMessages = [];
     mockGuestMessages = [];
+    jest
+      .requireMock('@stores/ChatBot')
+      .mockOpenStore.setState({ assistantOpen: false });
+  });
+
+  it('abre a janela quando outra tela pede pelo store', () => {
+    const { getByText, queryByTestId } = render(<ChatWidget />);
+
+    act(() => {
+      jest
+        .requireMock('@stores/ChatBot')
+        .mockOpenStore.setState({ assistantOpen: true });
+    });
+
+    expect(getByText('Conversa')).toBeTruthy();
+    expect(queryByTestId('chat-widget-button')).toBeNull();
   });
 
   it('deve mostrar a corujinha da DelBicos no botão flutuante', () => {

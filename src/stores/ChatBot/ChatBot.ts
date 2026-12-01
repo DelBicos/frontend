@@ -90,6 +90,28 @@ export const useChatBotStore = create<ChatBotStore>()(
 
       markIntroShown: (day: string) => set({ introShownOn: day }),
 
+      assistantOpen: false,
+
+      setAssistantOpen: (open: boolean) => set({ assistantOpen: open }),
+
+      openAssistant: (greeting?: string, isGuest = false) =>
+        set((state) => {
+          if (!greeting) return { assistantOpen: true };
+          const list = isGuest ? state.guestMessages : state.messages;
+          if (list[list.length - 1]?.text === greeting) {
+            return { assistantOpen: true };
+          }
+          const message: ChatBotMessage = {
+            id: localId(),
+            role: 'bot',
+            text: greeting,
+            createdAt: new Date().toISOString(),
+          };
+          return isGuest
+            ? { assistantOpen: true, guestMessages: [...list, message] }
+            : { assistantOpen: true, messages: [...list, message] };
+        }),
+
       guestMessages: [],
       guestLoading: false,
       guestError: null,
