@@ -4,6 +4,11 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { Polyline } from 'react-native-svg';
 import { LiveTrackingMap } from '../LiveTrackingMap';
 
+jest.mock('@assets/DelBicos_Corujinha2.svg', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: () => <View testID="owl-logo" /> };
+});
+
 const destination = { latitude: -23.5, longitude: -47.45 };
 
 const layout = (width: number, height: number) => ({
@@ -37,16 +42,18 @@ describe('LiveTrackingMap', () => {
   });
 
   it('deve afastar o zoom para caber o profissional e o destino', () => {
-    const { getByText, getByLabelText, UNSAFE_getAllByType } = render(
-      <LiveTrackingMap
-        destination={destination}
-        professional={{ latitude: -23.6, longitude: -47.3 }}
-      />,
-    );
+    const { getByText, getByLabelText, getByTestId, UNSAFE_getAllByType } =
+      render(
+        <LiveTrackingMap
+          destination={destination}
+          professional={{ latitude: -23.6, longitude: -47.3 }}
+        />,
+      );
 
     fireEvent(getByText('© OpenStreetMap').parent!, 'layout', layout(400, 300));
 
     expect(getByLabelText('Posição do profissional')).toBeTruthy();
+    expect(getByTestId('owl-logo')).toBeTruthy();
     const zoom = Number(
       /org\/(\d+)\//.exec(UNSAFE_getAllByType(Image)[0].props.source.uri)?.[1],
     );

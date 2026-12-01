@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Image, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Polyline } from 'react-native-svg';
+import OwlLogo from '@assets/DelBicos_Corujinha2.svg';
 import { useColors } from '@theme/ThemeProvider';
 import { ColorsType } from '@theme/types';
 import { MapPoint, useAnimatedPoint } from './useAnimatedPoint';
@@ -28,6 +29,10 @@ const TILE_URL = 'https://tile.openstreetmap.org';
 const MOVE_ANIMATION_MS = 1500;
 /** Quantas posições recebidas a rota percorrida guarda. */
 const MAX_TRAIL_POINTS = 200;
+/** Diâmetro do marcador da corujinha (profissional). */
+const OWL_SIZE = 44;
+/** Altura do alfinete do cliente; a ponta fica sobre o endereço. */
+const PIN_SIZE = 44;
 
 /** Projeção Web Mercator: coordenada geográfica para pixels no zoom informado. */
 function toPixel({ latitude, longitude }: Point, zoom: number) {
@@ -193,26 +198,31 @@ export function LiveTrackingMap({
       {view ? (
         <View
           style={[
-            styles.marker,
-            styles.destination,
-            { left: view.destination.x - 18, top: view.destination.y - 18 },
+            styles.pin,
+            {
+              left: view.destination.x - PIN_SIZE / 2,
+              top: view.destination.y - PIN_SIZE,
+            },
           ]}
           accessibilityLabel="Endereço do atendimento">
-          <Ionicons name="home" size={18} color={colors.primaryWhite} />
+          <Ionicons
+            name="location"
+            size={PIN_SIZE}
+            color={colors.primaryOrange}
+          />
         </View>
       ) : null}
       {professionalPixel ? (
         <View
           style={[
-            styles.marker,
-            styles.professional,
+            styles.owl,
             {
-              left: professionalPixel.x - 18,
-              top: professionalPixel.y - 18,
+              left: professionalPixel.x - OWL_SIZE / 2,
+              top: professionalPixel.y - OWL_SIZE / 2,
             },
           ]}
           accessibilityLabel="Posição do profissional">
-          <Ionicons name="car" size={18} color={colors.primaryWhite} />
+          <OwlLogo width={OWL_SIZE - 8} height={OWL_SIZE - 8} />
         </View>
       ) : null}
       {/* Exigência da licença dos blocos do OpenStreetMap. */}
@@ -233,18 +243,22 @@ const createStyles = (colors: ColorsType) =>
       width: TILE_SIZE,
       height: TILE_SIZE,
     },
-    marker: {
+    pin: {
       position: 'absolute',
-      width: 36,
-      height: 36,
-      borderRadius: 18,
+      width: PIN_SIZE,
+      height: PIN_SIZE,
+    },
+    owl: {
+      position: 'absolute',
+      width: OWL_SIZE,
+      height: OWL_SIZE,
+      borderRadius: OWL_SIZE / 2,
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 2,
-      borderColor: colors.primaryWhite,
+      backgroundColor: colors.primaryWhite,
+      borderWidth: 3,
+      borderColor: colors.primaryGreen,
     },
-    destination: { backgroundColor: colors.primaryBlue },
-    professional: { backgroundColor: colors.primaryOrange },
     attribution: {
       position: 'absolute',
       right: 4,
