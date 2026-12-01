@@ -9,13 +9,16 @@
 <p align="center">
   <a href="#-about">About</a> |
   <a href="#-apresentação">Apresentação</a> |
+  <a href="#-ambientes">Ambientes</a> |
+  <a href="#-novidades-de-28-a-3011">Novidades</a> |
   <a href="#-prototype">Prototype</a> |
   <a href="#️-tecnologies">Tecnologies</a> |
   <a href="#-team">Team</a> |
   <a href="#-project-structure">Project Structure</a> |
   <a href="#️-installation">Installation</a> |
   <a href="https://github.com/DelBicos/backend">Backend</a> |
-  <a href="https://github.com/DelBicos/docs">Docs</a>
+  <a href="https://github.com/DelBicos/docs">Docs</a> |
+  <a href="https://docs.delbicos.com.br">Guia de uso</a>
 </p>
 
 # 💻 About
@@ -41,7 +44,7 @@ Ao solucionar esse problema, notaria-se também os seguintes benefícios para a 
 
 ## 🎬 Apresentação
 
-A aplicação está no ar em [azure.delbicos.com.br](https://azure.delbicos.com.br). Abaixo, o vídeo de pitch e os fluxos principais da navegação.
+A aplicação está no ar em [delbicos.com.br](https://delbicos.com.br), e o guia de uso para clientes e profissionais fica em [docs.delbicos.com.br](https://docs.delbicos.com.br). Abaixo, o vídeo de pitch e os fluxos principais da navegação.
 
 <image src="assets/delbicos_pitch_HD.gif" alt="Vídeo PITCH do projeto DelBicos" width="80%">
 <p>Vídeo PITCH do projeto DelBicos
@@ -66,6 +69,30 @@ A aplicação está no ar em [azure.delbicos.com.br](https://azure.delbicos.com.
 <p>
 <image src="assets/nav-assistente.gif" alt="Assistente (chatbot)" width="80%">
 <p>Assistente (chatbot)
+
+<br>
+
+## 🌐 Ambientes
+
+| Ambiente | Branch | Endereço |
+| --- | --- | --- |
+| Produção | `main` | [delbicos.com.br](https://delbicos.com.br): Azure, com a Vercel como reserva automática |
+| Homologação | `stag` | [stag.delbicos.com.br](https://stag.delbicos.com.br): Azure, com API e banco próprios |
+| Guia de uso | `main` do DelBicos/docs | [docs.delbicos.com.br](https://docs.delbicos.com.br) |
+
+Abra a PR para a `stag` e confira na homologação; a produção só recebe a PR de release da `stag` para a `main`. A Cloudflare atende todos os endereços e, no site principal, um Worker serve o Azure e cai para a Vercel se o Azure falhar, sem mudar o endereço. O diagrama completo está no [README do DelBicos/docs](https://github.com/DelBicos/docs#-ambientes-e-infraestrutura). Domínio, API e chaves vêm das variáveis `EXPO_PUBLIC_*`, nunca do código.
+
+<br>
+
+## 🆕 Novidades de 28 a 30/11
+
+- **Assistente em janela flutuante:** a corujinha abre uma janela pequena no canto, como os chats do LinkedIn, com as cores e os balões do chat entre usuários. O áudio é gravado pelo próprio botão de enviar.
+- **Assistente para todos:** aparece em todas as páginas, também para quem não entrou na conta (modo visitante, sem voz). No primeiro acesso do dia, a corujinha pulsa e se apresenta num balão.
+- **Respostas com a documentação:** o assistente responde dúvidas de uso com o link da página de [docs.delbicos.com.br](https://docs.delbicos.com.br), e os links nas mensagens são clicáveis.
+- **Central de Ajuda:** no fim do FAQ, a seção "Não encontrou o que precisava?" leva à documentação oficial ou abre a conversa com o assistente.
+- **Rodapé em todas as páginas:** o aviso de direitos do Quem Somos virou o componente `SiteFooter`.
+- **Stripe só no pagamento:** o Stripe.js carrega só no checkout e na tela de status do pagamento, e o assistente de modo de teste do Stripe não cobre mais a corujinha.
+- **Qualidade:** a cobertura mínima de testes subiu para 85%, e cada deploy no Azure espera o anterior terminar.
 
 <br>
 
@@ -142,7 +169,8 @@ npm test             # Jest
 
 ## 📚 Documentação
 
-Guias e relatórios em [docs/](docs/): contribuição, requisitos (RF03, RF04), inventário do chatbot e relatório do frontend.
+- **Guia de uso** (clientes e profissionais): [docs.delbicos.com.br](https://docs.delbicos.com.br), com o código em [DelBicos/docs](https://github.com/DelBicos/docs).
+- **Guias técnicos e relatórios** em [docs/](docs/): contribuição, requisitos (RF03, RF04), inventário do chatbot e relatório do frontend.
 
 ## Running the Project
 
