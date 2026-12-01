@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { Polyline } from 'react-native-svg';
 import { LiveTrackingMap } from '../LiveTrackingMap';
 
 const destination = { latitude: -23.5, longitude: -47.45 };
@@ -64,5 +65,36 @@ describe('LiveTrackingMap', () => {
 
     const uris = UNSAFE_getAllByType(Image).map((t) => t.props.source.uri);
     expect(uris.every((u: string) => u.includes('.org/3/'))).toBe(true);
+  });
+
+  it('deve desenhar a rota percorrida e o trecho que falta até o cliente', () => {
+    const { getByText, getByTestId, rerender, UNSAFE_getAllByType } = render(
+      <LiveTrackingMap
+        destination={destination}
+        professional={{ latitude: -23.52, longitude: -47.43 }}
+      />,
+    );
+    fireEvent(getByText('© OpenStreetMap').parent!, 'layout', layout(400, 300));
+    rerender(
+      <LiveTrackingMap
+        destination={destination}
+        professional={{ latitude: -23.51, longitude: -47.44 }}
+      />,
+    );
+
+    expect(getByTestId('tracking-route')).toBeTruthy();
+    const [remaining, casing, travelled] = UNSAFE_getAllByType(Polyline);
+    expect(remaining.props.strokeDasharray).toBe('8 6');
+    expect(casing.props.points).toBe(travelled.props.points);
+    // Começa na primeira posição recebida e termina no marcador
+    expect(String(travelled.props.points).split(' ')).toHaveLength(2);
+  });
+
+  it('não deve desenhar rota sem a posição do profissional', () => {
+    const { getByText, queryByTestId } = render(
+      <LiveTrackingMap destination={destination} />,
+    );
+    fireEvent(getByText('© OpenStreetMap').parent!, 'layout', layout(400, 300));
+    expect(queryByTestId('tracking-route')).toBeNull();
   });
 });

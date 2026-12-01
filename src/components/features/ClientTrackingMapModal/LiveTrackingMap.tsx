@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Image, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Svg, { Polyline } from 'react-native-svg';
 import { useColors } from '@theme/ThemeProvider';
 import { ColorsType } from '@theme/types';
 import { MapPoint, useAnimatedPoint } from './useAnimatedPoint';
@@ -9,7 +10,8 @@ import { MapPoint, useAnimatedPoint } from './useAnimatedPoint';
  * Mapa ao vivo com os blocos do OpenStreetMap (sem chave de API).
  * Mostra o destino (casa do cliente) e, quando houver, a posição atual do
  * profissional; o enquadramento se ajusta para os dois pontos caberem na tela.
- * O profissional desliza até cada posição nova em vez de saltar.
+ * O profissional desliza até cada posição nova em vez de saltar, deixando a
+ * rota percorrida em verde; o trecho que falta até o cliente fica tracejado.
  */
 type Point = MapPoint;
 
@@ -24,6 +26,8 @@ const MIN_ZOOM = 3;
 const TILE_URL = 'https://tile.openstreetmap.org';
 /** Duração do deslize do profissional até a posição recebida. */
 const MOVE_ANIMATION_MS = 1500;
+/** Quantas posições recebidas a rota percorrida guarda. */
+const MAX_TRAIL_POINTS = 200;
 
 /** Projeção Web Mercator: coordenada geográfica para pixels no zoom informado. */
 function toPixel({ latitude, longitude }: Point, zoom: number) {
@@ -61,6 +65,28 @@ export function LiveTrackingMap({
     professional,
     MOVE_ANIMATION_MS,
   );
+  const [trail, setTrail] = useState<Point[]>([]);
+  const professionalLat = professional?.latitude;
+  const professionalLng = professional?.longitude;
+
+  // Guarda cada posição recebida para desenhar o caminho já percorrido
+  useEffect(() => {
+    if (professionalLat === undefined || professionalLng === undefined) return;
+    setTrail((current) => {
+      const last = current[current.length - 1];
+      if (
+        last?.latitude === professionalLat &&
+        last?.longitude === professionalLng
+      ) {
+        return current;
+      }
+      const next = [
+        ...current,
+        { latitude: professionalLat, longitude: professionalLng },
+      ];
+      return next.slice(-MAX_TRAIL_POINTS);
+    });
+  }, [professionalLat, professionalLng]);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -69,7 +95,10 @@ export function LiveTrackingMap({
 
   const view = useMemo(() => {
     if (!size.width || !size.height) return null;
-    const points = professional ? [destination, professional] : [destination];
+    // O início da rota também entra no enquadramento
+    const points = professional
+      ? [destination, professional, ...trail.slice(0, 1)]
+      : [destination];
     const zoom = fitZoom(points, size.width, size.height);
     const px = points.map((p) => toPixel(p, zoom));
     const center = {
@@ -105,11 +134,19 @@ export function LiveTrackingMap({
       return { x: pixel.x - left, y: pixel.y - top };
     };
     return { tiles, place, destination: place(destination) };
-  }, [size, destination, professional]);
+  }, [size, destination, professional, trail]);
 
   // O enquadramento segue a posição recebida; só o marcador anda animado
   const professionalPixel =
     view && animatedProfessional ? view.place(animatedProfessional) : null;
+
+  // Percorrido: posições recebidas até onde o marcador está agora
+  const travelled =
+    view && professionalPixel
+      ? [...trail.slice(0, -1).map(view.place), professionalPixel]
+      : [];
+  const toSvg = (pixels: { x: number; y: number }[]) =>
+    pixels.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
     <View style={styles.container} onLayout={onLayout}>
@@ -120,6 +157,39 @@ export function LiveTrackingMap({
           style={[styles.tile, { left: tile.x, top: tile.y }]}
         />
       ))}
+      {view && professionalPixel ? (
+        <Svg
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+          testID="tracking-route">
+          {/* Falta: do profissional até o cliente, tracejado */}
+          <Polyline
+            points={toSvg([professionalPixel, view.destination])}
+            fill="none"
+            stroke={colors.primaryGreen}
+            strokeWidth={3}
+            strokeDasharray="8 6"
+            strokeLinecap="round"
+          />
+          {/* Contorno branco para a rota se destacar sobre os blocos */}
+          <Polyline
+            points={toSvg(travelled)}
+            fill="none"
+            stroke={colors.primaryWhite}
+            strokeWidth={9}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <Polyline
+            points={toSvg(travelled)}
+            fill="none"
+            stroke={colors.primaryGreen}
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      ) : null}
       {view ? (
         <View
           style={[
