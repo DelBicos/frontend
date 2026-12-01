@@ -19,6 +19,13 @@ import {
 import { createStyles } from './styles';
 import { LiveTrackingMap } from './LiveTrackingMap';
 
+/**
+ * Altura dos cartões sobre o mapa: "Sua Casa" e o aviso de proximidade em cima;
+ * distância e GPS ao vivo embaixo. O mapa enquadra o profissional e o cliente
+ * entre eles.
+ */
+const MAP_OVERLAY_INSETS = { top: 136, bottom: 120 };
+
 interface ClientTrackingMapModalProps {
   visible: boolean;
   onClose: () => void;
@@ -158,6 +165,7 @@ export const ClientTrackingMapModal: React.FC<ClientTrackingMapModalProps> = ({
                 ? { latitude: currentProfLat, longitude: currentProfLng }
                 : null
             }
+            insets={MAP_OVERLAY_INSETS}
           />
 
           {/* Banner de Alerta de Proximidade (5 Minutos para Chegar) */}
