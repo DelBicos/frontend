@@ -3,16 +3,15 @@ import { Image, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '@theme/ThemeProvider';
 import { ColorsType } from '@theme/types';
+import { MapPoint, useAnimatedPoint } from './useAnimatedPoint';
 
 /**
  * Mapa ao vivo com os blocos do OpenStreetMap (sem chave de API).
  * Mostra o destino (casa do cliente) e, quando houver, a posição atual do
  * profissional; o enquadramento se ajusta para os dois pontos caberem na tela.
+ * O profissional desliza até cada posição nova em vez de saltar.
  */
-interface Point {
-  latitude: number;
-  longitude: number;
-}
+type Point = MapPoint;
 
 interface LiveTrackingMapProps {
   destination: Point;
@@ -23,6 +22,8 @@ const TILE_SIZE = 256;
 const MAX_ZOOM = 17;
 const MIN_ZOOM = 3;
 const TILE_URL = 'https://tile.openstreetmap.org';
+/** Duração do deslize do profissional até a posição recebida. */
+const MOVE_ANIMATION_MS = 1500;
 
 /** Projeção Web Mercator: coordenada geográfica para pixels no zoom informado. */
 function toPixel({ latitude, longitude }: Point, zoom: number) {
@@ -56,6 +57,10 @@ export function LiveTrackingMap({
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const animatedProfessional = useAnimatedPoint(
+    professional,
+    MOVE_ANIMATION_MS,
+  );
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -99,12 +104,12 @@ export function LiveTrackingMap({
       const pixel = toPixel(p, zoom);
       return { x: pixel.x - left, y: pixel.y - top };
     };
-    return {
-      tiles,
-      destination: place(destination),
-      professional: professional ? place(professional) : null,
-    };
+    return { tiles, place, destination: place(destination) };
   }, [size, destination, professional]);
+
+  // O enquadramento segue a posição recebida; só o marcador anda animado
+  const professionalPixel =
+    view && animatedProfessional ? view.place(animatedProfessional) : null;
 
   return (
     <View style={styles.container} onLayout={onLayout}>
@@ -126,12 +131,15 @@ export function LiveTrackingMap({
           <Ionicons name="home" size={18} color={colors.primaryWhite} />
         </View>
       ) : null}
-      {view?.professional ? (
+      {professionalPixel ? (
         <View
           style={[
             styles.marker,
             styles.professional,
-            { left: view.professional.x - 18, top: view.professional.y - 18 },
+            {
+              left: professionalPixel.x - 18,
+              top: professionalPixel.y - 18,
+            },
           ]}
           accessibilityLabel="Posição do profissional">
           <Ionicons name="car" size={18} color={colors.primaryWhite} />
