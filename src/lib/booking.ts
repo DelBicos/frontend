@@ -1,7 +1,19 @@
 /** Regras e formatacoes do fluxo de agendamento (servico → horario → pagamento). */
 
-/** Antecedencia minima para agendar, em horas (mesma regra do servidor). */
-export const MIN_ADVANCE_HOURS = 12;
+/**
+ * Trava de antecedencia minima para agendar (mesma regra do servidor).
+ *
+ * TEMPORARIAMENTE DESATIVADA: com `false`, qualquer horario futuro pode ser
+ * agendado (horarios que ja passaram continuam escondidos). Para reativar,
+ * troque para `true` aqui e em `src/constants/booking.ts` do backend.
+ */
+export const ADVANCE_LOCK_ENABLED = false;
+
+/** Antecedencia exigida, em horas, quando a trava esta ativa. */
+export const ADVANCE_LOCK_HOURS = 12;
+
+/** Antecedencia minima aplicada de fato, em horas (0 com a trava desligada). */
+export const MIN_ADVANCE_HOURS = ADVANCE_LOCK_ENABLED ? ADVANCE_LOCK_HOURS : 0;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -10,9 +22,12 @@ export function toDateKey(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Primeiro dia que ainda pode ter horario livre (hoje + 12h). */
-export function minBookingDate(now: number = Date.now()) {
-  return toDateKey(new Date(now + MIN_ADVANCE_HOURS * 60 * 60 * 1000));
+/** Primeiro dia que ainda pode ter horario livre (agora + antecedencia). */
+export function minBookingDate(
+  now: number = Date.now(),
+  advanceHours: number = MIN_ADVANCE_HOURS,
+) {
+  return toDateKey(new Date(now + advanceHours * 60 * 60 * 1000));
 }
 
 /** Os proximos `count` dias (AAAA-MM-DD) a partir de um dia AAAA-MM-DD. */
@@ -46,10 +61,9 @@ export function isSlotBookable(
   day: string,
   time: string,
   now: number = Date.now(),
+  advanceHours: number = MIN_ADVANCE_HOURS,
 ) {
-  return (
-    slotDate(day, time).getTime() >= now + MIN_ADVANCE_HOURS * 60 * 60 * 1000
-  );
+  return slotDate(day, time).getTime() >= now + advanceHours * 60 * 60 * 1000;
 }
 
 /** "sexta-feira, 26 de setembro" (a partir de AAAA-MM-DD ou ISO). */

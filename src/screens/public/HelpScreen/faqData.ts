@@ -1,4 +1,4 @@
-import { MIN_ADVANCE_HOURS } from '@lib/booking';
+import { ADVANCE_LOCK_HOURS } from '@lib/booking';
 import {
   DISPUTE_WINDOW_DAYS,
   FREE_CANCELLATION_HOURS,
@@ -61,7 +61,7 @@ export const FAQ_TOPICS: FaqTopic[] = [
       {
         id: 'p4',
         q: 'Com quanta antecedência preciso agendar?',
-        a: `Com pelo menos ${MIN_ADVANCE_HOURS} horas de antecedência. Só aparecem horários que respeitam esse prazo.`,
+        a: `Com pelo menos ${ADVANCE_LOCK_HOURS} horas de antecedência. Só aparecem horários que respeitam esse prazo.`,
       },
       {
         id: 'p2',
