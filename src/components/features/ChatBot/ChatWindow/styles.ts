@@ -106,6 +106,10 @@ export const createStyles = (colors: ColorsType) =>
     bubbleTextBot: {
       color: colors.textOnImage,
     },
+    bubbleLink: {
+      textDecorationLine: 'underline',
+      fontFamily: 'Afacad-SemiBold',
+    },
     errorBanner: {
       marginHorizontal: 12,
       marginVertical: 4,
