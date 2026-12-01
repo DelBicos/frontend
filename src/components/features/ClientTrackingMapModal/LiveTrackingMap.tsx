@@ -19,6 +19,8 @@ type Point = MapPoint;
 interface LiveTrackingMapProps {
   destination: Point;
   professional?: Point | null;
+  /** Faixas cobertas por cartões sobre o mapa; os pontos ficam fora delas. */
+  insets?: { top?: number; bottom?: number };
 }
 
 const TILE_SIZE = 256;
@@ -62,6 +64,7 @@ function fitZoom(points: Point[], width: number, height: number) {
 export function LiveTrackingMap({
   destination,
   professional,
+  insets,
 }: LiveTrackingMapProps) {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -98,20 +101,30 @@ export function LiveTrackingMap({
     setSize({ width, height });
   };
 
+  const insetTop = insets?.top ?? 0;
+  const insetBottom = insets?.bottom ?? 0;
+
   const view = useMemo(() => {
     if (!size.width || !size.height) return null;
+    // Enquadra na faixa livre entre os cartões (ou no mapa todo, se não sobrar)
+    const freeHeight = size.height - insetTop - insetBottom;
+    const bandTop = freeHeight > 0 ? insetTop : 0;
+    const bandHeight = freeHeight > 0 ? freeHeight : size.height;
     // O início da rota também entra no enquadramento
     const points = professional
       ? [destination, professional, ...trail.slice(0, 1)]
       : [destination];
-    const zoom = fitZoom(points, size.width, size.height);
+    const zoom = fitZoom(points, size.width, bandHeight);
     const px = points.map((p) => toPixel(p, zoom));
+    // Centro da caixa que contém os pontos, no meio da faixa livre
+    const xs = px.map((p) => p.x);
+    const ys = px.map((p) => p.y);
     const center = {
-      x: px.reduce((sum, p) => sum + p.x, 0) / px.length,
-      y: px.reduce((sum, p) => sum + p.y, 0) / px.length,
+      x: (Math.min(...xs) + Math.max(...xs)) / 2,
+      y: (Math.min(...ys) + Math.max(...ys)) / 2,
     };
     const left = center.x - size.width / 2;
-    const top = center.y - size.height / 2;
+    const top = center.y - (bandTop + bandHeight / 2);
     const max = 2 ** zoom;
     const tiles: { key: string; uri: string; x: number; y: number }[] = [];
     for (
@@ -139,7 +152,7 @@ export function LiveTrackingMap({
       return { x: pixel.x - left, y: pixel.y - top };
     };
     return { tiles, place, destination: place(destination) };
-  }, [size, destination, professional, trail]);
+  }, [size, destination, professional, trail, insetTop, insetBottom]);
 
   // O enquadramento segue a posição recebida; só o marcador anda animado
   const professionalPixel =
