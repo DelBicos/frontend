@@ -5,6 +5,7 @@ import Svg, { Polyline } from 'react-native-svg';
 import OwlLogo from '@assets/DelBicos_Corujinha2.svg';
 import { useColors } from '@theme/ThemeProvider';
 import { ColorsType } from '@theme/types';
+import lightScheme from '@theme/light';
 import { MapPoint, useAnimatedPoint } from './useAnimatedPoint';
 
 /**
@@ -31,6 +32,12 @@ const TILE_URL = 'https://tile.openstreetmap.org';
 const MOVE_ANIMATION_MS = 1500;
 /** Quantas posições recebidas a rota percorrida guarda. */
 const MAX_TRAIL_POINTS = 200;
+/**
+ * Os blocos do OpenStreetMap são sempre claros: rota e marcadores usam a paleta
+ * clara do tema em qualquer modo para manter o contraste (no tema escuro o
+ * "branco" vira quase preto e o verde fica claro demais sobre o mapa).
+ */
+const MAP_COLORS = lightScheme;
 /** Diâmetro do marcador da corujinha (profissional). */
 const OWL_SIZE = 44;
 /** Altura do alfinete do cliente; a ponta fica sobre o endereço. */
@@ -177,6 +184,8 @@ export function LiveTrackingMap({
       ))}
       {view && professionalPixel ? (
         <Svg
+          width={size.width}
+          height={size.height}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
           testID="tracking-route">
@@ -184,7 +193,7 @@ export function LiveTrackingMap({
           <Polyline
             points={toSvg([professionalPixel, view.destination])}
             fill="none"
-            stroke={colors.primaryGreen}
+            stroke={MAP_COLORS.primaryGreen}
             strokeWidth={3}
             strokeDasharray="8 6"
             strokeLinecap="round"
@@ -193,7 +202,7 @@ export function LiveTrackingMap({
           <Polyline
             points={toSvg(travelled)}
             fill="none"
-            stroke={colors.primaryWhite}
+            stroke={MAP_COLORS.primaryWhite}
             strokeWidth={9}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -201,7 +210,7 @@ export function LiveTrackingMap({
           <Polyline
             points={toSvg(travelled)}
             fill="none"
-            stroke={colors.primaryGreen}
+            stroke={MAP_COLORS.primaryGreen}
             strokeWidth={5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -221,7 +230,7 @@ export function LiveTrackingMap({
           <Ionicons
             name="location"
             size={PIN_SIZE}
-            color={colors.primaryOrange}
+            color={MAP_COLORS.primaryOrange}
           />
         </View>
       ) : null}
@@ -268,9 +277,9 @@ const createStyles = (colors: ColorsType) =>
       borderRadius: OWL_SIZE / 2,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.primaryWhite,
+      backgroundColor: MAP_COLORS.primaryWhite,
       borderWidth: 3,
-      borderColor: colors.primaryGreen,
+      borderColor: MAP_COLORS.primaryGreen,
     },
     attribution: {
       position: 'absolute',
