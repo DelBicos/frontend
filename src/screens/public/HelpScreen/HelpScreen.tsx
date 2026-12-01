@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useColors } from '@theme/ThemeProvider';
 import { useUserStore } from '@stores/User';
+import { useChatBotStore } from '@stores/ChatBot';
+import { DOCS_URL } from '@config/varEnvs';
 import { useBreakpoint } from '@lib/hooks/useBreakpoint';
 import { normalizeSearchText } from '@lib/hooks/useServiceSearch';
 import AccordionItem from '@components/ui/AccordionItem';
@@ -13,10 +15,15 @@ import PageContainer, { PageHeader } from '@components/layout/PageContainer';
 import { FAQ_TOPICS } from './faqData';
 import { createStyles } from './styles';
 
+/** Primeira mensagem do assistente quando aberto pela Central de Ajuda. */
+export const ASSISTANT_GREETING =
+  'Em que posso ajudar? Eu sei tudo sobre o site, pode contar comigo!';
+
 function HelpScreen() {
   const colors = useColors();
   const navigation = useNavigation();
   const user = useUserStore((s) => s.user);
+  const { openAssistant } = useChatBotStore();
   const { isCompact } = useBreakpoint();
   const styles = useMemo(
     () => createStyles(colors, isCompact),
@@ -44,10 +51,14 @@ function HelpScreen() {
 
   const resultCount = topics.reduce((sum, t) => sum + t.questions.length, 0);
 
-  const openAssistant = () => {
-    // @ts-ignore
-    navigation.navigate(user ? 'ChatBot' : 'Login');
+  const openDocs = () => {
+    // No web, abre em outra aba para a pessoa não sair da Central de Ajuda.
+    if (Platform.OS === 'web') window.open(DOCS_URL, '_blank', 'noopener');
+    else void Linking.openURL(DOCS_URL);
   };
+
+  // Abre a janela da corujinha (visitante ou logado) já com a saudação.
+  const talkToAssistant = () => openAssistant(ASSISTANT_GREETING, !user);
 
   return (
     <PageContainer>
@@ -96,7 +107,11 @@ function HelpScreen() {
         <View key={topic.id} style={styles.topic}>
           <View style={styles.topicHeader}>
             <View style={styles.topicIcon}>
-              <FontAwesome name={topic.icon} size={18} color={'#000000'} />
+              <FontAwesome
+                name={topic.icon}
+                size={18}
+                color={colors.textOnAccent}
+              />
             </View>
             <Text
               style={styles.topicTitle}
@@ -117,32 +132,55 @@ function HelpScreen() {
         </View>
       ))}
 
-      <View style={styles.contactCard}>
-        <View style={styles.contactTexts}>
-          <Text
-            style={styles.contactTitle}
-            accessibilityRole="header"
-            {...({ 'aria-level': 2 } as object)}>
-            Ainda precisa de ajuda?
-          </Text>
-          <Text style={styles.contactText}>
-            {user
-              ? 'Converse com o assistente virtual do DelBicos: ele tira dúvidas e ajuda a agendar serviços.'
-              : 'Entre na sua conta para conversar com o assistente virtual do DelBicos.'}
-          </Text>
+      <View style={styles.moreHelp}>
+        <Text
+          style={styles.moreHelpTitle}
+          accessibilityRole="header"
+          {...({ 'aria-level': 2 } as object)}>
+          Não encontrou o que precisava?
+        </Text>
+        <View style={styles.moreHelpButtons}>
+          <Pressable
+            onPress={openDocs}
+            style={({ pressed }) => [
+              styles.moreHelpButton,
+              pressed && { opacity: 0.8 },
+            ]}
+            accessibilityRole="link"
+            accessibilityHint="Abre docs.delbicos.com.br em outra aba">
+            <FontAwesome name="book" size={32} color={colors.primaryOrange} />
+            <View style={styles.moreHelpTexts}>
+              <Text style={styles.moreHelpButtonTitle}>
+                Consulte nossa documentação oficial
+              </Text>
+              <Text style={styles.moreHelpButtonText}>
+                Guias passo a passo para clientes e profissionais.
+              </Text>
+            </View>
+          </Pressable>
+          <Pressable
+            onPress={talkToAssistant}
+            style={({ pressed }) => [
+              styles.moreHelpButton,
+              pressed && { opacity: 0.8 },
+            ]}
+            accessibilityRole="button"
+            accessibilityHint="Abre a conversa com o assistente virtual">
+            <FontAwesome
+              name="comments-o"
+              size={32}
+              color={colors.primaryOrange}
+            />
+            <View style={styles.moreHelpTexts}>
+              <Text style={styles.moreHelpButtonTitle}>
+                Converse com o nosso chatbot
+              </Text>
+              <Text style={styles.moreHelpButtonText}>
+                Ele tira dúvidas sobre o site e ajuda a agendar.
+              </Text>
+            </View>
+          </Pressable>
         </View>
-        <Pressable
-          onPress={openAssistant}
-          style={({ pressed }) => [
-            styles.contactButton,
-            pressed && { opacity: 0.8 },
-          ]}
-          accessibilityRole="button">
-          <FontAwesome name="comments-o" size={18} color="#000000" />
-          <Text style={styles.contactButtonText}>
-            {user ? 'Falar com o assistente' : 'Entrar'}
-          </Text>
-        </Pressable>
       </View>
 
       <Pressable
