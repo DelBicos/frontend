@@ -82,6 +82,8 @@ A aplicação está no ar em [delbicos.com.br](https://delbicos.com.br), e o gui
 
 Abra a PR para a `stag` e confira na homologação; a produção só recebe a PR de release da `stag` para a `main`. A Cloudflare atende todos os endereços e, no site principal, um Worker serve o Azure e cai para a Vercel se o Azure falhar, sem mudar o endereço. O diagrama completo está no [README do DelBicos/docs](https://github.com/DelBicos/docs#-ambientes-e-infraestrutura). Domínio, API e chaves vêm das variáveis `EXPO_PUBLIC_*`, nunca do código.
 
+As storages do Azure que servem o site (`stdelbicosfer` na produção e `stdelbicosferstag` na homologação) estão descritas como código, em Bicep, na pasta [`infra/`](infra/). O [`infra/README.md`](infra/README.md) explica o que o arquivo cobre, o que fica de fora (o site estático, os arquivos publicados e o DNS) e como conferir com o `what-if` antes de aplicar.
+
 <br>
 
 ## 🆕 Novidades de 28 a 30/11
@@ -141,6 +143,7 @@ frontend
 ├── patches            # Correções de dependências aplicadas no npm install (patch-package)
 ├── docs               # Guias e relatórios
 ├── public             # Configuração do site estático
+├── infra              # Bicep das storages do site no Azure (produção e homologação)
 ├── nginx              # Templates do contêiner de produção
 ├── scripts            # Scripts do Android (Gradle) e de sincronização das regras
 ├── app.json           # Configuração do Expo (plugins, permissões)
