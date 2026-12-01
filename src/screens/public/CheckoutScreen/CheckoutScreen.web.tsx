@@ -8,7 +8,7 @@ import {
   useElements,
   useStripe,
 } from '@stripe/react-stripe-js';
-import { stripePromise } from '@lib/stripe/stripe';
+import { getStripe } from '@lib/stripe/stripe';
 import { confirmPayment, paymentIntentIdFromSecret } from '@api/payments';
 import { getApiErrorMessage } from '@api/errors';
 import { useColors } from '@theme/ThemeProvider';
@@ -149,7 +149,7 @@ function CheckoutScreen() {
           <Elements
             key={checkout.clientSecret + theme}
             options={options}
-            stripe={stripePromise}>
+            stripe={getStripe()}>
             <WebPaymentForm amountLabel={amountLabel} />
           </Elements>
         ) : null

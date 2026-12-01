@@ -43,7 +43,7 @@ jest.mock('@stripe/stripe-react-native', () => ({
 const mockStripeConfirm = jest.fn();
 let mockStripeReady = true;
 
-jest.mock('@lib/stripe/stripe', () => ({ stripePromise: null }));
+jest.mock('@lib/stripe/stripe', () => ({ getStripe: () => null }));
 
 // Formulario web do Stripe: um botao simula o evento de pronto do elemento.
 jest.mock('@stripe/react-stripe-js', () => {
