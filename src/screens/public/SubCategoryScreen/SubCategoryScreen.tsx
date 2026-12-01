@@ -10,6 +10,7 @@ import { useBreakpoint } from '@lib/hooks/useBreakpoint';
 import {
   formatLongDate,
   minBookingDate,
+  ADVANCE_LOCK_ENABLED,
   MIN_ADVANCE_HOURS,
 } from '@lib/booking';
 import PageContainer, { PageHeader } from '@components/layout/PageContainer';
@@ -221,7 +222,11 @@ function SubCategoryScreen() {
     <View style={styles.section}>
       <SectionHeader
         title="2. Para qual dia?"
-        subtitle={`Agende com pelo menos ${MIN_ADVANCE_HOURS} horas de antecedência.`}
+        subtitle={
+          ADVANCE_LOCK_ENABLED
+            ? `Agende com pelo menos ${MIN_ADVANCE_HOURS} horas de antecedência.`
+            : 'Escolha qualquer dia a partir de hoje.'
+        }
       />
       <View style={styles.calendarCard}>
         <Calendar

@@ -1,4 +1,4 @@
-import { MIN_ADVANCE_HOURS } from '@lib/booking';
+import { ADVANCE_LOCK_HOURS } from '@lib/booking';
 import {
   DISPUTE_WINDOW_DAYS,
   FREE_CANCELLATION_HOURS,
@@ -52,7 +52,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     id: 'agendamento',
     title: '2. Agendamento e pagamento',
     items: [
-      `O agendamento exige pelo menos ${MIN_ADVANCE_HOURS} horas de antecedência.`,
+      `O agendamento exige pelo menos ${ADVANCE_LOCK_HOURS} horas de antecedência.`,
       'Ao agendar, o valor é apenas reservado no cartão de crédito. Nada é cobrado nesse momento.',
       `O profissional tem até ${PENDING_RESPONSE_HOURS} horas para aceitar ou recusar. A cobrança só acontece quando ele aceita.`,
       `Se o profissional recusar, ou não responder em ${PENDING_RESPONSE_HOURS} horas, o pedido é cancelado, a reserva é liberada e você não paga nada.`,
