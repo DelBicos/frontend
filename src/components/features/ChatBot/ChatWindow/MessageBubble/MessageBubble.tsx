@@ -1,9 +1,18 @@
 import React, { useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 import { useColors } from '@theme/ThemeProvider';
 import { ChatBotMessage, ChatBotAction } from '@stores/ChatBot/types';
 import { ChatBotAppointmentCard } from '../../ChatBotAppointmentCard';
 import { createStyles } from '../styles';
+
+/** Endereços http(s) dentro do texto (ex.: o link da documentação). */
+const URL_PATTERN = /(https?:\/\/[^\s]+)/g;
+
+const openLink = (url: string) => {
+  // No web, abre em outra aba para não perder a conversa.
+  if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
+  else void Linking.openURL(url);
+};
 
 interface MessageBubbleProps {
   message: ChatBotMessage;
@@ -55,7 +64,19 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(
                 styles.bubbleText,
                 isUser ? styles.bubbleTextUser : styles.bubbleTextBot,
               ]}>
-              {message.text}
+              {message.text.split(URL_PATTERN).map((part, index) =>
+                index % 2 === 1 ? (
+                  <Text
+                    key={index}
+                    style={styles.bubbleLink}
+                    onPress={() => openLink(part)}
+                    accessibilityRole="link">
+                    {part}
+                  </Text>
+                ) : (
+                  part
+                ),
+              )}
             </Text>
           </View>
         ) : null}

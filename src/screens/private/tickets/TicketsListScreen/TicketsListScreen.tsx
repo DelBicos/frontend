@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import SiteFooter from '@components/layout/SiteFooter';
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useColors } from '@theme/ThemeProvider';
@@ -86,6 +87,7 @@ export const TicketsListScreen: React.FC = () => {
               <Text style={styles.emptyTitle}>Nenhum chamado aberto ainda</Text>
             </View>
           }
+          ListFooterComponent={<SiteFooter />}
           refreshControl={
             <RefreshControl
               refreshing={isLoading}

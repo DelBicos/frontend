@@ -34,10 +34,16 @@ export function getProfessionalColumns(contentWidth: number) {
 
 interface ListProfessionalsProps {
   listHeader?: React.ReactElement;
+  /** Conteúdo exibido depois do fim da lista (ex.: rodapé do site). */
+  listFooter?: React.ReactElement;
   style?: StyleProp<ViewStyle>;
 }
 
-const ListProfessionals = ({ listHeader, style }: ListProfessionalsProps) => {
+const ListProfessionals = ({
+  listHeader,
+  listFooter,
+  style,
+}: ListProfessionalsProps) => {
   const colors = useColors();
   const styles = createStyles(colors);
   const { fetchProfessionals } = useProfessionalStore();
@@ -141,7 +147,12 @@ const ListProfessionals = ({ listHeader, style }: ListProfessionalsProps) => {
             <View style={{ paddingHorizontal: CARD_MARGIN }}>{listHeader}</View>
           ) : undefined
         }
-        ListFooterComponent={renderFooter}
+        ListFooterComponent={
+          <>
+            {renderFooter()}
+            {listFooter}
+          </>
+        }
         ListEmptyComponent={renderEmpty}
         removeClippedSubviews={Platform.OS !== 'web'}
         initialNumToRender={8}

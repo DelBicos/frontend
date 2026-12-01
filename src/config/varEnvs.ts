@@ -111,3 +111,7 @@ export const GOOGLE_ANALYTICS_ID =
   process.env.EXPO_PUBLIC_GOOGLE_ANALYTICS_ID || '';
 
 export const CLARITY_ID = process.env.EXPO_PUBLIC_CLARITY_ID || '';
+
+/** Documentação de uso para clientes e profissionais (site estático). */
+export const DOCS_URL =
+  process.env.EXPO_PUBLIC_DOCS_URL || 'https://docs.delbicos.com.br';

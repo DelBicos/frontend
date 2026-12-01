@@ -51,46 +51,46 @@ export const createStyles = (colors: ColorsType, isCompact: boolean) =>
     },
 
     // --- Contato ---
-    contactCard: {
-      flexDirection: isCompact ? 'column' : 'row',
-      alignItems: isCompact ? 'stretch' : 'center',
+    moreHelp: {
+      marginTop: 32,
       gap: 16,
-      padding: isCompact ? 20 : 28,
-      borderRadius: 20,
-      backgroundColor: colors.cardBackground,
-      borderWidth: 1,
-      borderColor: colors.borderColor,
     },
-    contactTexts: {
-      flex: isCompact ? undefined : 1,
-      gap: 4,
-    },
-    contactTitle: {
+    moreHelpTitle: {
       fontFamily: 'Afacad-Bold',
       fontSize: 22,
       color: colors.primaryBlack,
     },
-    contactText: {
-      fontFamily: 'Afacad-Regular',
-      fontSize: 16,
-      lineHeight: 23,
-      color: colors.textSecondary,
+    moreHelpButtons: {
+      flexDirection: isCompact ? 'column' : 'row',
+      gap: 16,
     },
-    contactButton: {
+    // Botões grandes e retangulares, com ícone de uma cor só.
+    moreHelpButton: {
+      flex: isCompact ? undefined : 1,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      gap: 10,
-      minHeight: 48,
-      paddingHorizontal: 22,
-      borderRadius: 999,
-      backgroundColor: colors.primaryOrange,
+      gap: 18,
+      minHeight: 96,
+      padding: isCompact ? 20 : 24,
+      borderRadius: 12,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1,
+      borderColor: colors.borderColor,
       ...webStyle({ cursor: 'pointer' }),
     },
-    contactButtonText: {
+    moreHelpTexts: {
+      flex: 1,
+      gap: 4,
+    },
+    moreHelpButtonTitle: {
       fontFamily: 'Afacad-Bold',
-      fontSize: 17,
-      // Texto escuro sobre laranja (contraste AA).
-      color: '#000000',
+      fontSize: 19,
+      color: colors.primaryBlack,
+    },
+    moreHelpButtonText: {
+      fontFamily: 'Afacad-Regular',
+      fontSize: 15,
+      lineHeight: 21,
+      color: colors.textSecondary,
     },
   });

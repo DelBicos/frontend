@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import SiteFooter from '@components/layout/SiteFooter';
 import { FontAwesome } from '@expo/vector-icons';
 
 import { useColors } from '@theme/ThemeProvider';
@@ -142,6 +143,7 @@ function AuthLayout({
         keyboardShouldPersistTaps="handled">
         {!isExpanded ? <View style={styles.topBar}>{backButton}</View> : null}
         {form}
+        <SiteFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );

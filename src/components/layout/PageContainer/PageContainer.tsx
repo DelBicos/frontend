@@ -10,6 +10,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useColors } from '@theme/ThemeProvider';
+import SiteFooter from '@components/layout/SiteFooter';
 import { CONTENT_MAX_WIDTH, useBreakpoint } from '@lib/hooks/useBreakpoint';
 import { ColorsType } from '@theme/types';
 
@@ -78,6 +79,7 @@ function PageContainer({
           {children}
         </View>
       </View>
+      <SiteFooter />
     </ScrollView>
   );
 }

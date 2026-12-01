@@ -258,6 +258,16 @@ export interface ChatBotStore {
   /** Registra que o balão de apresentação já apareceu no dia informado. */
   markIntroShown: (day: string) => void;
 
+  /** A janela flutuante do assistente está aberta. */
+  assistantOpen: boolean;
+  setAssistantOpen: (open: boolean) => void;
+  /**
+   * Abre a janela do assistente de qualquer tela. Com `greeting`, o
+   * assistente começa a conversa com essa mensagem, sem repetir se ela já é
+   * a última. `isGuest` escolhe a conversa do visitante (sem login).
+   */
+  openAssistant: (greeting?: string, isGuest?: boolean) => void;
+
   // ── Visitante (sem login): conversa só em memória, sem sessão no backend ──
   guestMessages: ChatBotMessage[];
   guestLoading: boolean;

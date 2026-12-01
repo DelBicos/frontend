@@ -1,4 +1,5 @@
 import React from 'react';
+import { Linking } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { MessageBubble } from '../ChatWindow/MessageBubble';
 import { ChatBotMessage } from '@stores/ChatBot/types';
@@ -80,5 +81,29 @@ describe('MessageBubble', () => {
     expect(
       queryByLabelText('Agendamento confirmado: Limpeza residencial'),
     ).toBeNull();
+  });
+
+  it('deve transformar o link da documentação em link clicável', () => {
+    const openURL = jest
+      .spyOn(Linking, 'openURL')
+      .mockResolvedValue(undefined as never);
+    const url = 'https://docs.delbicos.com.br/cliente/cancelar/';
+    const { getByText } = render(
+      <MessageBubble
+        message={botMessage({
+          text: `📘 Como cancelar\n\nPasso a passo completo: ${url}`,
+        })}
+        onReschedule={jest.fn()}
+        onCancel={jest.fn()}
+        isActionPending={false}
+      />,
+    );
+
+    const link = getByText(url);
+    expect(link.props.accessibilityRole).toBe('link');
+    fireEvent.press(link);
+
+    expect(openURL).toHaveBeenCalledWith(url);
+    openURL.mockRestore();
   });
 });

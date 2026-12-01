@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { View, Platform, useWindowDimensions } from 'react-native';
 import { useColors } from '@theme/ThemeProvider';
 import { useChatBotStore } from '@stores/ChatBot';
@@ -31,8 +31,12 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const [open, setOpen] = useState(false);
-  const { messages: sessionMessages, guestMessages } = useChatBotStore();
+  const {
+    messages: sessionMessages,
+    guestMessages,
+    assistantOpen: open,
+    setAssistantOpen,
+  } = useChatBotStore();
   const messages = guest ? guestMessages : sessionMessages;
 
   // Conta mensagens do bot após a última mensagem do usuário (passagem única)
@@ -53,8 +57,15 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
     return count;
   }, [messages, open]);
 
-  const openWindow = useCallback(() => setOpen(true), []);
-  const minimizeWindow = useCallback(() => setOpen(false), []);
+  // Aberta no store: outras telas (ex.: Central de Ajuda) também abrem a janela.
+  const openWindow = useCallback(
+    () => setAssistantOpen(true),
+    [setAssistantOpen],
+  );
+  const minimizeWindow = useCallback(
+    () => setAssistantOpen(false),
+    [setAssistantOpen],
+  );
 
   // Web: minimizar com Escape
   useEffect(() => {
