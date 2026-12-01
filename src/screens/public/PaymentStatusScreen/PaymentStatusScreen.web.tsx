@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRoute, RouteProp } from '@react-navigation/native';
 import { Elements, useStripe } from '@stripe/react-stripe-js';
-import { stripePromise } from '@lib/stripe/stripe';
+import { getStripe } from '@lib/stripe/stripe';
 import { confirmPayment } from '@api/payments';
 import { getApiErrorMessage } from '@api/errors';
 import { useUserStore } from '@stores/User';
@@ -108,7 +108,7 @@ function PaymentStatusLogic() {
 
 function PaymentStatusScreen() {
   return (
-    <Elements stripe={stripePromise}>
+    <Elements stripe={getStripe()}>
       <PaymentStatusLogic />
     </Elements>
   );

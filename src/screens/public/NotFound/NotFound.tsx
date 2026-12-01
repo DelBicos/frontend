@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import SiteFooter from '@components/layout/SiteFooter';
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesome } from '@expo/vector-icons';
 import { createStyles } from './styles';
@@ -33,6 +34,7 @@ const NotFoundScreen = () => {
         accessibilityLabel="Voltar para o início">
         <Text style={styles.buttonText}>Voltar para o início</Text>
       </TouchableOpacity>
+      <SiteFooter />
     </View>
   );
 };

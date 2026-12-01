@@ -172,20 +172,16 @@ describe('App', () => {
     expect(queryByText('Assistente')).toBeNull();
   });
 
-  it('não mostra o assistente sem usuário logado fora da tela inicial', () => {
-    const { queryByText } = render(<App />);
-    act(() => mockNavigationProps?.onReady());
-    expect(queryByText('Assistente')).toBeNull();
-    expect(queryByText('Assistente visitante')).toBeNull();
-  });
-
-  it('mostra o assistente de visitante na tela inicial sem login', () => {
-    mockGetCurrentRoute.mockReturnValue({ name: 'Home' });
+  it('mostra o assistente de visitante em qualquer tela sem login', () => {
     const { getByText, queryByText } = render(<App />);
     act(() => mockNavigationProps?.onReady());
     expect(getByText('Assistente visitante')).toBeTruthy();
 
     mockGetCurrentRoute.mockReturnValue({ name: 'Login' });
+    act(() => mockNavigationProps?.onStateChange());
+    expect(getByText('Assistente visitante')).toBeTruthy();
+
+    mockGetCurrentRoute.mockReturnValue({ name: 'ChatBot' });
     act(() => mockNavigationProps?.onStateChange());
     expect(queryByText('Assistente visitante')).toBeNull();
   });

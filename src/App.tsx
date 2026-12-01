@@ -61,7 +61,6 @@ function AppContent() {
   const { user } = useUserStore();
   const isDark = theme === ThemeMode.DARK;
   const [isChatScreen, setIsChatScreen] = React.useState(false);
-  const [isHomeScreen, setIsHomeScreen] = React.useState(false);
 
   const [rootState, setRootState] = React.useState<NavigationState>();
 
@@ -73,7 +72,6 @@ function AppContent() {
       CHAT_ROUTES.has(route?.name ?? '') ||
         subroute === ClientProfileSubRoutes.Conversas,
     );
-    setIsHomeScreen(route?.name === 'Home');
     if (Platform.OS !== 'web') {
       setRootState(navigationRef.getRootState());
     }
@@ -130,9 +128,9 @@ function AppContent() {
               }}
               onStateChange={syncCurrentRoute}
             />
-            {/* Fora das telas de conversa e da tela dedicada do assistente.
-                Sem login, só na tela inicial, com o assistente de visitante. */}
-            {!isChatScreen && (!!user || isHomeScreen) && (
+            {/* Em todas as telas, menos as de conversa e a tela dedicada do
+                assistente. Sem login, usa o assistente de visitante. */}
+            {!isChatScreen && (
               <ChatWidget
                 bottomOffset={Platform.OS === 'web' ? 24 : 16}
                 guest={!user}

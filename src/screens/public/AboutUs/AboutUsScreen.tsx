@@ -9,6 +9,7 @@ import {
   Linking,
   useWindowDimensions,
 } from 'react-native';
+import SiteFooter from '@components/layout/SiteFooter';
 import { FontAwesome } from '@expo/vector-icons';
 import { createStyles } from './styles';
 import { developers } from './aboutUsData';
@@ -233,9 +234,7 @@ function AboutUsScreen() {
         </React.Fragment>
       ))}
 
-      <Text style={styles.footer}>
-        © DelBicos - {new Date().getFullYear()} – Todos os direitos reservados.
-      </Text>
+      <SiteFooter />
     </ScrollView>
   );
 }

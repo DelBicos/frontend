@@ -1,7 +1,7 @@
-import { loadStripe } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
 import * as webStripe from '../stripe.web';
 
-jest.mock('@stripe/stripe-js', () => ({
+jest.mock('@stripe/stripe-js/pure', () => ({
   loadStripe: jest.fn(() => Promise.resolve({ id: 'stripe' })),
 }));
 jest.mock('@config/varEnvs', () => ({
@@ -14,13 +14,20 @@ const nativeStripe =
 
 describe('stripe', () => {
   it('no app nativo nao carrega o Stripe.js e repassa a chave', () => {
-    expect(nativeStripe.stripePromise).toBeNull();
+    expect(nativeStripe.getStripe()).toBeNull();
     expect(nativeStripe.STRIPE_PUBLISHABLE_KEY).toBe('pk_test_exemplo');
   });
 
-  it('no web carrega o Stripe.js uma vez com a chave publica', async () => {
+  it('no web so carrega o Stripe.js quando uma tela de pagamento pede', async () => {
+    // Importar o modulo nao carrega o Stripe.js (nem o assistente de teste).
+    expect(loadStripe).not.toHaveBeenCalled();
+
+    const first = webStripe.getStripe();
+    const second = webStripe.getStripe();
+
     expect(loadStripe).toHaveBeenCalledTimes(1);
     expect(loadStripe).toHaveBeenCalledWith('pk_test_exemplo');
-    await expect(webStripe.stripePromise).resolves.toEqual({ id: 'stripe' });
+    expect(second).toBe(first);
+    await expect(first).resolves.toEqual({ id: 'stripe' });
   });
 });

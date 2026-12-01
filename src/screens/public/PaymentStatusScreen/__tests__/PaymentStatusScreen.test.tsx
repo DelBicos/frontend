@@ -40,7 +40,7 @@ jest.mock('@components/features/BookingSteps', () => ({
   default: () => null,
 }));
 
-jest.mock('@lib/stripe/stripe', () => ({ stripePromise: null }));
+jest.mock('@lib/stripe/stripe', () => ({ getStripe: () => null }));
 
 jest.mock('@stripe/react-stripe-js', () => ({
   Elements: ({ children }: { children: React.ReactNode }) => children,
