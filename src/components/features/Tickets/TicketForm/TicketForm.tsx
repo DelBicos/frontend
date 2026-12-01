@@ -9,6 +9,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import SiteFooter from '@components/layout/SiteFooter';
 import { useColors } from '@theme/ThemeProvider';
 import { TicketCategory, TicketPriority } from '@stores/Ticket';
 import { CategoryPicker } from '../CategoryPicker';
@@ -192,6 +193,7 @@ export const TicketForm: React.FC<TicketFormProps> = ({
             {externalError}
           </Text>
         ) : null}
+        <SiteFooter />
       </ScrollView>
 
       <View style={styles.footer}>

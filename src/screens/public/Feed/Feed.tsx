@@ -16,6 +16,7 @@ import { SubCategory } from '@stores/SubCategory/types';
 import { HeroCarousel } from './components/HeroCarousel';
 import SectionHeader from '@components/ui/SectionHeader';
 import { FEED_HIGHLIGHTS, pickHighlightImages } from './feedHighlights';
+import SiteFooter from '@components/layout/SiteFooter';
 
 const FeedScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -201,7 +202,11 @@ const FeedScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <ListProfessionals style={styles.list} listHeader={header} />
+      <ListProfessionals
+        style={styles.list}
+        listHeader={header}
+        listFooter={<SiteFooter />}
+      />
     </View>
   );
 };

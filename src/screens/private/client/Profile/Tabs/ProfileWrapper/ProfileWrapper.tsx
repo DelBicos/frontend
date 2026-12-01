@@ -22,6 +22,7 @@ import DadosContaForm from '@screens/private/client/Profile/Tabs/DadosContaForm'
 import AlterarEnderecoForm from '@screens/private/client/Profile/Tabs/AlterarEnderecoForm';
 import TrocarSenhaForm from '@screens/private/client/Profile/Tabs/TrocarSenhaForm';
 import VerificacaoConta from '@screens/private/client/Profile/Tabs/VerificacaoConta';
+import SiteFooter from '@components/layout/SiteFooter';
 import MeusAgendamentos from '@screens/private/client/Profile/Tabs/MeusAgendamentos';
 import NotificacoesContent from '@screens/private/client/Profile/Tabs/NotificacoesContent';
 import AvaliacoesTab from '@screens/private/client/Profile/Tabs/AvaliacoesTab';
@@ -71,6 +72,12 @@ const ProfileWrapper: React.FC<{ user: UserProfileProps }> = ({ user }) => {
     });
     return () => sub.remove();
   }, [isMobile, params?.subroute, navigation]);
+
+  // Meus agendamentos usa o PageContainer, que já traz o rodapé do site.
+  const siteFooter =
+    activeSubroute === ClientProfileSubRoutes.MeusAgendamentos ? null : (
+      <SiteFooter />
+    );
 
   const renderContent = () => {
     switch (activeSubroute) {
@@ -144,6 +151,7 @@ const ProfileWrapper: React.FC<{ user: UserProfileProps }> = ({ user }) => {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             {renderContent()}
+            {siteFooter}
           </ScrollView>
         </View>
       );
@@ -161,6 +169,7 @@ const ProfileWrapper: React.FC<{ user: UserProfileProps }> = ({ user }) => {
           email={user.userEmail}
           avatarUri={user.avatarSource?.uri}
         />
+        <SiteFooter />
       </ScrollView>
     );
   }
@@ -197,6 +206,7 @@ const ProfileWrapper: React.FC<{ user: UserProfileProps }> = ({ user }) => {
               contentContainerStyle={styles.desktopContentScroll}
               showsVerticalScrollIndicator={Platform.OS === 'web'}>
               {renderContent()}
+              {siteFooter}
             </ScrollView>
           )}
         </View>

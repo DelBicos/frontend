@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import SiteFooter from '@components/layout/SiteFooter';
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useColors } from '@theme/ThemeProvider';
@@ -178,6 +179,7 @@ export const TicketDetailScreen: React.FC = () => {
           }}
           onTicketNotFound={setNotFoundMessage}
         />
+        <SiteFooter />
       </ScrollView>
 
       <FeedbackModal
